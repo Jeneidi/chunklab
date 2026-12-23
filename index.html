@@ -1,13 +1,14 @@
 <!doctype html>
-<html lang="en" data-palette="sunflower">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ChunkLab | RAG Chunking Benchmark</title>
   <meta name="description" content="Compare 8 RAG chunking strategies on SQuAD retrieval quality, context cost, and real failure cases.">
-  <meta name="theme-color" content="#13110c">
-  <meta name="color-scheme" content="dark">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2313110c'/%3E%3Cg transform='translate(4 4) scale(.667)' fill='none' stroke='%23f7d154' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z'/%3E%3Cpath d='m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65'/%3E%3Cpath d='m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65'/%3E%3C/g%3E%3C/svg%3E">
+  <meta name="theme-color" content="#FFB81C">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23FFB81C'/%3E%3Cg transform='translate(4 4) scale(.667)' fill='none' stroke='%23111' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z'/%3E%3Cpath d='m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65'/%3E%3Cpath d='m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="kit.css">
   <link rel="stylesheet" href="site.css">
   <script src="app.js" defer></script>
@@ -54,47 +55,47 @@
 
   <main id="main" tabindex="-1">
     <section class="hero wrap" id="top" aria-labelledby="page-title">
-      <div class="hero-bg" aria-hidden="true">
-        <video class="hero-bg-left" src="media/hero-left.mp4" poster="media/hero-left.jpg" muted loop playsinline preload="auto"></video>
-        <video class="hero-bg-right" src="media/hero-right.mp4" poster="media/hero-right.jpg" muted loop playsinline preload="auto"></video>
-      </div>
-      <p class="eyebrow">retrieval evaluation / run_01</p>
+      <div class="hero-text">
       <h1 id="page-title" class="display">
-        <span class="line"><span>Chunking should be measured,</span></span>
-        <span class="line"><span>not chosen by vibes.</span></span>
+        <span class="line"><span>Chunking</span></span>
+        <span class="line"><span>by vibes?</span></span>
+        <span class="line"><span>Measure it.</span></span>
       </h1>
-      <p class="lead hero-sub">8 strategies. 1 corpus. 1 labeled question set. The committed BM25 run scores retrieval quality beside the context tokens required to clear 90% recall.</p>
+      <p class="lead hero-sub">Before an AI can search a long document, the document is cut into pieces, called chunks. ChunkLab tests 8 ways to cut the same 40 articles, with the same 800 questions, to see which pieces bring back the answer.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#leaderboard">See the scorecard</a>
         <a class="btn btn-ghost" href="#live">Run your own text</a>
       </div>
-      <dl class="run-meta hero-meta card" aria-label="Benchmark run metadata">
-        <div><dt>corpus</dt><dd id="meta-corpus">loading...</dd></div>
-        <div><dt>sample</dt><dd id="meta-sample">loading...</dd></div>
-        <div><dt>retriever</dt><dd id="meta-model">loading...</dd></div>
-        <div><dt>seed</dt><dd id="meta-seed">loading...</dd></div>
-      </dl>
-      <div class="stats hero-stats" aria-label="Benchmark highlights">
-        <div class="stat"><b>8</b><span>chunking strategies</span></div>
-        <div class="stat"><b>800</b><span>labeled questions</span></div>
-        <div class="stat"><b>93.125%</b><span>best Recall@10</span></div>
-        <div class="stat"><b>5.875</b><span>point Recall@10 spread</span></div>
       </div>
-    </section>
+<svg class="hero-scene scene" viewBox="0 0 800 640" aria-hidden="true">
+<polygon class="solid" points="297.4,299.5 560.0,299.5 560.0,293.5 297.4,293.5"/>
+<polygon class="paper thick" points="297.4,293.5 560.0,293.5 560.0,46.1 481.2,46.1"/>
+<path class="solid" d="M332.6 277.2 521.3 277.2 521.8 273.0 335.5 273.0ZM344.3 259.9 431.5 259.9 433.0 256.2 346.8 256.2ZM349.7 251.9 521.7 251.9 522.1 248.4 352.1 248.4ZM354.8 244.3 528.0 244.3 528.4 240.9 357.1 240.9ZM359.7 237.1 524.4 237.1 524.8 233.9 361.8 233.9ZM364.3 230.2 523.7 230.2 524.1 227.1 366.4 227.1ZM368.8 223.6 530.3 223.6 530.6 220.7 370.7 220.7ZM373.0 217.3 539.6 217.3 539.8 214.5 374.9 214.5ZM377.1 211.3 538.1 211.3 538.3 208.6 378.9 208.6ZM384.7 200.0 455.5 200.0 456.5 197.5 386.3 197.5ZM388.2 194.7 538.9 194.7 539.1 192.3 389.8 192.3ZM391.7 189.6 531.1 189.6 531.4 187.3 393.2 187.3ZM395.0 184.8 536.3 184.8 536.6 182.6 396.5 182.6ZM398.1 180.1 533.0 180.1 533.3 177.9 399.6 177.9ZM401.2 175.5 532.0 175.5 532.3 173.5 402.6 173.5ZM404.1 171.2 531.6 171.2 531.9 169.2 405.4 169.2ZM407.0 167.0 533.6 167.0 533.9 165.1 408.2 165.1ZM412.3 159.0 472.0 159.0 472.7 157.3 413.5 157.3ZM414.9 155.3 544.3 155.3 544.4 153.5 416.0 153.5ZM417.3 151.6 543.3 151.6 543.4 150.0 418.4 150.0ZM419.7 148.1 543.3 148.1 543.4 146.5 420.8 146.5ZM422.0 144.7 543.5 144.7 543.6 143.1 423.0 143.1ZM424.2 141.4 536.4 141.4 536.5 139.9 425.2 139.9ZM426.4 138.2 538.1 138.2 538.3 136.7 427.3 136.7ZM428.5 135.1 542.2 135.1 542.3 133.7 429.4 133.7ZM432.4 129.2 484.0 129.2 484.5 127.9 433.3 127.9ZM434.3 126.4 544.2 126.4 544.3 125.1 435.2 125.1ZM436.2 123.6 545.8 123.6 545.9 122.4 437.0 122.4ZM438.0 121.0 546.3 121.0 546.4 119.8 438.8 119.8ZM439.7 118.4 537.9 118.4 538.0 117.2 440.5 117.2ZM441.4 115.9 543.7 115.9 543.8 114.7 442.2 114.7ZM443.1 113.4 544.7 113.4 544.8 112.3 443.8 112.3ZM444.7 111.1 543.2 111.1 543.3 110.0 445.4 110.0ZM447.7 106.5 493.1 106.5 493.5 105.5 448.4 105.5ZM449.2 104.3 540.5 104.3 540.7 103.3 449.9 103.3ZM450.6 102.2 543.7 102.2 543.8 101.2 451.3 101.2ZM452.0 100.1 540.2 100.1 540.3 99.2 452.7 99.2ZM453.4 98.1 548.5 98.1 548.6 97.2 454.0 97.2ZM454.7 96.1 548.0 96.1 548.1 95.2 455.3 95.2ZM456.0 94.2 545.2 94.2 545.3 93.3 456.6 93.3ZM457.3 92.3 543.1 92.3 543.2 91.4 457.9 91.4ZM459.7 88.7 500.3 88.7 500.6 87.9 460.3 87.9ZM460.9 86.9 549.1 86.9 549.2 86.1 461.5 86.1ZM462.1 85.2 546.3 85.2 546.4 84.4 462.6 84.4ZM463.2 83.6 549.1 83.6 549.2 82.8 463.7 82.8ZM464.3 81.9 549.0 81.9 549.0 81.2 464.8 81.2ZM465.4 80.3 546.2 80.3 546.3 79.6 465.9 79.6ZM466.4 78.8 545.6 78.8 545.6 78.1 466.9 78.1ZM467.5 77.3 547.3 77.3 547.3 76.6 467.9 76.6Z"/>
+<g transform="translate(588 318) rotate(-4) scale(1 -1)"><path class="solid" d="M30-28L-24-44L-370-9Q-386 0-370 3L-10 12Q70 26 128 74L172 38Q110-8 30-28Z"/><ellipse cx="236" cy="96" rx="96" ry="62" transform="rotate(16 236 96)" fill="none" stroke="var(--ink)" stroke-width="38"/><path d="M-40-20L-352 0" stroke="var(--page)" stroke-width="4"/></g>
+<polygon class="solid" points="218.1,388.8 541.3,415.4 541.3,406.4 218.1,379.8"/>
+<polygon class="paper thick" points="218.1,379.8 541.3,406.4 560.1,322.8 291.1,304.8"/>
+<path class="solid" d="M270.8 355.1 379.6 363.4 383.7 356.9 276.5 348.8ZM282.8 341.8 508.6 358.6 510.7 352.2 288.1 336.0ZM294.0 329.4 506.5 344.6 508.6 338.7 299.0 323.9ZM304.6 317.7 514.2 332.3 516.1 326.7 309.3 312.6Z"/>
+<polygon class="solid" points="70.4,544.3 511.1,507.7 511.1,495.7 70.4,532.3"/>
+<polygon class="paper thick" points="70.4,532.3 511.1,495.7 506.8,398.1 147.4,422.6"/>
+<path class="solid" d="M133.5 497.0 467.4 470.8 467.7 460.6 140.7 485.8ZM148.5 473.4 444.1 451.1 444.9 441.6 155.0 463.1ZM162.3 451.7 445.9 431.1 446.6 422.3 168.3 442.2Z"/>
+<polygon class="solid" points="17.6,687.4 559.3,752.3 559.3,738.3 17.6,673.4"/>
+<polygon class="paper thick" points="17.6,673.4 559.3,738.3 575.7,562.0 144.9,521.8"/>
+<path class="solid" d="M101.8 629.7 498.1 673.7 501.6 654.4 115.1 612.5ZM154.4 561.5 316.7 577.6 324.0 562.9 165.2 547.5Z"/>
+<clipPath id="sheet"><polygon points="297.4,293.5 560.0,293.5 560.0,46.1 481.2,46.1"/></clipPath><g clip-path="url(#sheet)"><path transform="translate(588 318) rotate(16)" d="M30-28L-24-44L-370-9Q-386 0-370 3L-10 12" stroke="var(--page)" stroke-width="16"/></g>
+<g transform="translate(588 318) rotate(16) scale(1 1)"><path d="M28-31Q108-13 176 35M-6 15Q68 30 124 78" stroke="var(--field)" stroke-width="7"/><path class="solid" d="M30-28L-24-44L-370-9Q-386 0-370 3L-10 12Q70 26 128 74L172 38Q110-8 30-28Z"/><ellipse cx="236" cy="96" rx="96" ry="62" transform="rotate(16 236 96)" fill="none" stroke="var(--ink)" stroke-width="38"/><path d="M-40-20L-352 0" stroke="var(--page)" stroke-width="4"/></g>
+<circle cx="588" cy="318" r="15" class="rev" stroke="none"/><path d="M579 324L597 312" stroke="var(--ink)" stroke-width="5"/>
+</svg>
 
-    <div class="wrap">
-      <p id="load-status" class="status" role="status">Loading committed benchmark artifacts...</p>
-    </div>
+    </section>
 
     <section id="leaderboard" class="section wrap" aria-labelledby="leaderboard-title">
       <div class="section-head">
         <div>
-          <p class="eyebrow">01 / leaderboard</p>
-          <h2 id="leaderboard-title" class="h2">BM25 Retrieval Scorecard</h2>
+          <h2 id="leaderboard-title" class="h2">Search Scorecard</h2>
         </div>
-        <p>Click a column heading to sort. The highlighted row has the highest nDCG@10, with context cost as the tie-breaker.</p>
+        <p>Each row is one way to cut the text, scored by the same keyword search (BM25). Click a column heading to sort. The highlighted row has the highest nDCG@10 (did the right pieces come first?), with context cost as the tie-breaker.</p>
       </div>
-      <div class="table-shell panel" tabindex="0" aria-label="Scrollable benchmark leaderboard">
+      <div class="table-shell" tabindex="0" aria-label="Scrollable benchmark leaderboard">
         <table id="leaderboard-table">
           <thead>
             <tr>
@@ -115,23 +116,41 @@
       <p class="table-note">n/a means recall never exceeded 90% at k = 1, 3, 5, or 10. <span id="token-note"></span></p>
     </section>
 
+    <section class="section band" aria-labelledby="facts-title">
+      <div class="wrap">
+        <h2 id="facts-title" class="h2">Same text, same questions, same search. Only the cuts changed.</h2>
+        <div class="stats" aria-label="Benchmark highlights">
+          <div class="stat"><b>8</b><span>chunking strategies</span></div>
+          <div class="stat"><b>800</b><span>labeled questions</span></div>
+          <div class="stat"><b>93.125%</b><span>questions with the answer in the top 10 pieces (best Recall@10)</span></div>
+          <div class="stat"><b>5.875</b><span>points between the best and worst way to cut (Recall@10)</span></div>
+        </div>
+        <dl class="run-meta" aria-label="Benchmark run metadata">
+          <div><dt>corpus</dt><dd id="meta-corpus">loading...</dd></div>
+          <div><dt>sample</dt><dd id="meta-sample">loading...</dd></div>
+          <div><dt>retriever</dt><dd id="meta-model">loading...</dd></div>
+          <div><dt>seed</dt><dd id="meta-seed">loading...</dd></div>
+        </dl>
+        <p id="load-status" class="status" role="status">Loading committed benchmark artifacts...</p>
+      </div>
+    </section>
+
     <section id="analysis" class="section band center" aria-labelledby="analysis-title">
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="eyebrow">02 / curves</p>
             <h2 id="analysis-title" class="h2">Quality and Context Cost</h2>
           </div>
           <p>The leaderboard above is the text alternative for both plots.</p>
         </div>
         <div class="chart-grid">
-          <figure class="panel">
+          <figure>
             <figcaption>Recall@k</figcaption>
-            <svg id="recall-chart" class="chart" viewBox="0 0 900 380" role="img" aria-label="Recall at k for 8 chunking strategies"></svg>
+            <div class="scroll"><svg id="recall-chart" class="chart" viewBox="0 0 900 380" role="img" aria-label="Recall at k for 8 chunking strategies"></svg></div>
           </figure>
-          <figure class="panel">
+          <figure>
             <figcaption id="cost-figure-caption">nDCG@10 vs context tokens to &gt;90% recall</figcaption>
-            <svg id="cost-chart" class="chart" viewBox="0 0 900 380" role="img" aria-label="Retrieval quality plotted against context token cost"></svg>
+            <div class="scroll"><svg id="cost-chart" class="chart" viewBox="0 0 900 380" role="img" aria-label="Retrieval quality plotted against context token cost"></svg></div>
           </figure>
         </div>
       </div>
@@ -140,30 +159,29 @@
     <section id="inspector" class="section wrap" aria-labelledby="inspector-title">
       <div class="section-head">
         <div>
-          <p class="eyebrow">03 / chunk inspector</p>
           <h2 id="inspector-title" class="h2">See the Boundaries</h2>
         </div>
-        <p>Highlighted spans are returned context. Overlap bands show text covered by more than 1 chunk.</p>
+        <p>Each change of color is a cut. Black text sits in more than 1 chunk, because the pieces overlap.</p>
       </div>
-      <div class="controls card">
+      <div class="controls">
         <label for="inspector-strategy">Strategy</label>
         <select id="inspector-strategy" class="control" name="inspector-strategy" required><option value="">Select a strategy</option></select>
         <label for="inspector-document">Document</label>
         <select id="inspector-document" class="control" name="inspector-document" required><option value="">Select a document</option></select>
       </div>
       <p id="inspector-summary" class="status">Select a strategy and document.</p>
-      <div id="chunk-inspector" class="text-view code panel" aria-live="polite"></div>
+      <div id="chunk-inspector" class="text-view" aria-live="polite" data-short></div>
+      <button id="inspector-more" type="button" class="btn btn-ghost" aria-expanded="false">Show the whole document</button>
     </section>
 
     <section id="failures" class="section wrap" aria-labelledby="failures-title">
       <div class="section-head">
         <div>
-          <p class="eyebrow">04 / failure explorer</p>
           <h2 id="failures-title" class="h2">Inspect a Miss</h2>
         </div>
         <p>These examples missed the gold answer in the top five retrieved contexts.</p>
       </div>
-      <div class="controls card">
+      <div class="controls">
         <label for="failure-strategy">Strategy</label>
         <select id="failure-strategy" class="control" name="failure-strategy" required><option value="">Select a strategy</option></select>
         <label for="failure-example">Failure</label>
@@ -172,7 +190,7 @@
       <p id="failure-question" class="failure-question">Select a recorded failure.</p>
       <div class="failure-grid">
         <article class="card">
-          <h3 class="h3">Gold span</h3>
+          <h3 class="h3">Right answer (gold span)</h3>
           <p id="gold-document" class="micro"></p>
           <pre id="gold-span" class="code"></pre>
         </article>
@@ -188,15 +206,14 @@
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="eyebrow">05 / live BYOK</p>
             <h2 id="live-title" class="h2">Run the Same Benchmark on Your Text</h2>
           </div>
-          <p>Client-side chunking, embedding retrieval, and the same metric formulas. The live semantic strategy uses adjacent-sentence embeddings instead of the committed TF-IDF proxy. No server is involved.</p>
+          <p>Your browser cuts the text, an AI compares meanings (an embedding search) to find pieces, and the same formulas score the result. The live semantic strategy compares neighboring sentences by meaning instead of the committed word-count stand-in (TF-IDF proxy). No server is involved.</p>
         </div>
         <div class="live-grid">
-          <form id="live-form" class="card">
+          <form id="live-form">
             <div class="field">
-              <label class="label" for="api-key">OpenAI API key</label>
+              <label class="label" for="api-key">Password for the OpenAI service (API key)</label>
               <input id="api-key" class="control" name="api-key" type="password" autocomplete="off" spellcheck="false" aria-describedby="live-status" placeholder="Example: sk-...">
               <p>Your key stays in sessionStorage for this tab, is sent only to api.openai.com over HTTPS, and is never logged. Use Forget key to clear it.</p>
             </div>
@@ -218,10 +235,10 @@
             </div>
             <div class="button-row">
               <button id="run-live" type="submit" class="btn btn-primary">Run benchmark</button>
-              <button id="abort-live" type="button" class="btn btn-danger" disabled>Abort</button>
+              <button id="abort-live" type="button" class="btn btn-ghost" disabled>Abort</button>
             </div>
           </form>
-          <aside class="card run-monitor" aria-labelledby="monitor-title">
+          <aside class="run-monitor" aria-labelledby="monitor-title">
             <h3 id="monitor-title" class="h3">Run Monitor</h3>
             <dl>
               <div><dt>Embedding requests</dt><dd id="request-count">0 / 8</dd></div>
@@ -232,7 +249,7 @@
             <p id="live-status" class="status" role="status" aria-live="polite">Ready. No key is needed for the committed benchmark above.</p>
           </aside>
         </div>
-        <div id="live-results" class="table-shell live-results panel" hidden tabindex="0" aria-label="Scrollable live benchmark results">
+        <div id="live-results" class="table-shell live-results" hidden tabindex="0" aria-label="Scrollable live benchmark results">
           <table>
             <thead>
               <tr><th>Strategy</th><th>R@1</th><th>R@3</th><th>R@5</th><th>R@10</th><th>MRR@10</th><th>nDCG@10</th><th>Est. context tokens to &gt;90%</th></tr>
@@ -246,7 +263,6 @@
     <section id="method" class="section wrap" aria-labelledby="method-title">
       <div class="section-head">
         <div>
-          <p class="eyebrow">06 / method</p>
           <h2 id="method-title" class="h2">The benchmark stays reproducible</h2>
         </div>
         <p>Every strategy shares the corpus, questions, retriever, and metrics. Chunking is the variable.</p>
@@ -259,7 +275,7 @@
         <ol class="steps">
           <li><div><b>Hold the data constant</b><p>SQuAD v1.1 dev paragraphs are grouped back into source articles. Seed 20260729 selects 40 articles and 800 labeled questions.</p></div></li>
           <li><div><b>Split the corpus eight ways</b><p>Fixed, recursive, sentence-window, parent-document, semantic proxy, and fixed 1,000-character strategies each index their own chunks.</p></div></li>
-          <li><div><b>Rank and score</b><p>Recall@k, MRR@10, nDCG@10, and context cost quantify retrieval quality and the context needed to clear 90% recall.</p></div></li>
+          <li><div><b>Rank and score</b><p>Recall@k, MRR@10, nDCG@10, and context cost quantify search quality (retrieval) and the context needed to clear 90% recall.</p></div></li>
         </ol>
       </div>
       <div class="cards method-cards">

@@ -327,8 +327,9 @@ function renderRecallChart() {
   chart.textContent = "";
   chart.appendChild(svgNode("title", {}, "Recall at ranks 1, 3, 5, and 10 for every chunking strategy"));
   const plot = { left: 64, right: 860, top: 24, bottom: 260 };
-  for (let tick = 0; tick <= 10; tick += 2) {
-    const y = plot.bottom - (tick / 10) * (plot.bottom - plot.top);
+  const recallY = (value) => plot.bottom - ((value - 0.6) / 0.4) * (plot.bottom - plot.top); // starts at 0.6 so the lines separate
+  for (let tick = 6; tick <= 10; tick += 1) {
+    const y = recallY(tick / 10);
     chart.append(svgNode("line", { x1: plot.left, y1: y, x2: plot.right, y2: y, class: "axis" }));
     chart.append(svgNode("text", { x: plot.left - 12, y: y + 4, "text-anchor": "end" }, (tick / 10).toFixed(1)));
   }
@@ -337,27 +338,28 @@ function renderRecallChart() {
     chart.append(svgNode("text", { x, y: plot.bottom + 24, "text-anchor": "middle" }, String(k)));
   });
   chart.append(svgNode("text", { x: (plot.left + plot.right) / 2, y: 306, "text-anchor": "middle", class: "axis-label" }, "retrieval rank k"));
-  chart.append(svgNode("text", { x: 16, y: (plot.top + plot.bottom) / 2, transform: `rotate(-90 16 ${(plot.top + plot.bottom) / 2})`, "text-anchor": "middle", class: "axis-label" }, "query recall"));
+  chart.append(svgNode("text", { x: 16, y: (plot.top + plot.bottom) / 2, transform: `rotate(-90 16 ${(plot.top + plot.bottom) / 2})`, "text-anchor": "middle", class: "axis-label" }, "query recall (axis starts at 0.6)"));
 
   benchmark.strategies.forEach((strategy, strategyIndex) => {
     const points = KS.map((k, index) => {
       const x = plot.left + index * ((plot.right - plot.left) / (KS.length - 1));
-      const y = plot.bottom - strategy.metrics[`recall_at_${k}`] * (plot.bottom - plot.top);
+      const y = recallY(strategy.metrics[`recall_at_${k}`]);
       return [x, y];
     });
     const color = colorFor(strategy, strategyIndex);
+    const dash = strategy.id === benchmark.winner ? "none" : `${3 + strategyIndex} ${2 + strategyIndex % 3}`;
     chart.append(svgNode("polyline", {
       points: points.map((point) => point.join(",")).join(" "),
       fill: "none",
       stroke: color,
-      "stroke-width": strategy.id === benchmark.winner ? 3 : 1.7,
-      "stroke-dasharray": strategy.id === benchmark.winner ? "none" : `${3 + strategyIndex} ${2 + strategyIndex % 3}`,
+      "stroke-width": strategy.id === benchmark.winner ? 5 : 2.2,
+      "stroke-dasharray": dash,
     }));
     points.forEach(([cx, cy]) => chart.append(svgNode("circle", { cx, cy, r: 3, fill: color })));
     const legendX = 64 + (strategyIndex % 4) * 200;
     const legendY = 330 + Math.floor(strategyIndex / 4) * 24;
-    chart.append(svgNode("line", { x1: legendX, y1: legendY - 4, x2: legendX + 22, y2: legendY - 4, stroke: color, "stroke-width": 3 }));
-    chart.append(svgNode("text", { x: legendX + 30, y: legendY }, strategy.name));
+    chart.append(svgNode("line", { x1: legendX, y1: legendY - 4, x2: legendX + 26, y2: legendY - 4, stroke: color, "stroke-width": 3, "stroke-dasharray": dash }));
+    chart.append(svgNode("text", { x: legendX + 34, y: legendY }, strategy.name));
   });
 }
 
@@ -383,13 +385,18 @@ function renderCostChart() {
   }
   chart.append(svgNode("text", { x: (plot.left + plot.right) / 2, y: 330, "text-anchor": "middle", class: "axis-label" }, `${tokenLabel} at threshold (right edge = threshold not reached)`));
   chart.append(svgNode("text", { x: 16, y: (plot.top + plot.bottom) / 2, transform: `rotate(-90 16 ${(plot.top + plot.bottom) / 2})`, "text-anchor": "middle", class: "axis-label" }, "nDCG@10"));
-  benchmark.strategies.forEach((strategy, index) => {
+  const labels = [];
+  const byScore = benchmark.strategies.map((strategy, index) => [strategy, index]).sort((a, b) => b[0].metrics.ndcg_at_10 - a[0].metrics.ndcg_at_10);
+  byScore.forEach(([strategy, index]) => {
     const cost = strategy.metrics.context_tokens_to_90 ?? maxX;
     const x = plot.left + (cost / maxX) * (plot.right - plot.left);
     const y = plot.bottom - ((strategy.metrics.ndcg_at_10 - minY) / (maxY - minY || 1)) * (plot.bottom - plot.top);
     const color = colorFor(strategy, index);
     chart.append(svgNode("circle", { cx: x, cy: y, r: strategy.id === benchmark.winner ? 7 : 5, fill: color }));
-    chart.append(svgNode("text", { x: x + (x > 700 ? -9 : 9), y: y - 8, "text-anchor": x > 700 ? "end" : "start" }, strategy.name));
+    let labelY = y + 4;
+    while (labels.some((label) => Math.abs(label.x - x) < 30 && Math.abs(label.y - labelY) < 15)) labelY += 1; // keep names apart
+    labels.push({ x, y: labelY });
+    chart.append(svgNode("text", { x: x + (x > 700 ? -12 : 12), y: labelY, "text-anchor": x > 700 ? "end" : "start" }, strategy.name));
   });
 }
 
@@ -412,7 +419,7 @@ function populateExplorerControls() {
   $("#inspector-strategy").value = benchmark.strategies.some((item) => item.id === params.get("inspect"))
     ? params.get("inspect")
     : benchmark.winner;
-  $("#inspector-document").value = examples.documents[Number(params.get("doc"))] ? params.get("doc") : "0";
+  $("#inspector-document").value = examples.documents[Number(params.get("doc"))] ? params.get("doc") || "0" : "0";
   $("#failure-strategy").value = benchmark.strategies.some((item) => item.id === params.get("failureStrategy"))
     ? params.get("failureStrategy")
     : benchmark.winner;
@@ -438,6 +445,7 @@ function renderInspector() {
     if (coverage.length) {
       node.className = "chunk-span";
       node.dataset.overlap = String(coverage.length > 1);
+      node.dataset.odd = String(coverage[0] % 2 === 1);
       node.title = `Returned chunk${coverage.length > 1 ? "s" : ""}: ${coverage.join(", ")}`;
     }
     node.textContent = documentData.text.slice(start, end);
@@ -464,7 +472,7 @@ function populateFailures(selected = "") {
     select.appendChild(option);
   });
   if (select.options.length > 1) {
-    select.value = (examples.failures[strategyId] || [])[Number(selected)] ? selected : "0";
+    select.value = (examples.failures[strategyId] || [])[Number(selected)] ? selected || "0" : "0";
     renderFailure();
   }
 }
@@ -742,6 +750,12 @@ async function init() {
   $("#abort-live").addEventListener("click", () => activeController?.abort());
   $("#inspector-strategy").addEventListener("change", renderInspector);
   $("#inspector-document").addEventListener("change", renderInspector);
+  $("#inspector-more").addEventListener("click", (event) => {
+    const short = $("#chunk-inspector").toggleAttribute("data-short");
+    event.target.textContent = short ? "Show the whole document" : "Show less";
+    event.target.setAttribute("aria-expanded", String(!short));
+    if (short) event.target.scrollIntoView({ block: "center", behavior: "instant" });
+  });
   $("#failure-strategy").addEventListener("change", populateFailures);
   $("#failure-example").addEventListener("change", renderFailure);
   document.querySelectorAll("#leaderboard-table button[data-sort]").forEach((button) => {
