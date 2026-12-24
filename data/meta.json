@@ -5,14 +5,15 @@
   "article_count": 40,
   "question_count": 800,
   "retriever": "bm25",
-  "date": "2026-07-30",
+  "date": "2026-12-24",
   "seed": 20260729,
   "token_counting": {
     "method": "estimated UTF-8 bytes / 4",
     "estimated": true
   },
-  "hit_criterion": "case-insensitive normalized gold-answer string containment",
+  "hit_criterion": "full annotated answer span in the source article",
   "parameters": {
+    "context_budget_chars": 5000,
     "bm25_k1": 1.2,
     "bm25_b": 0.75,
     "fixed_size_chars": 500,

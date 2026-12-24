@@ -15,17 +15,17 @@ const STRATEGIES = [
   { id: "fixed-500", name: "Fixed 500", description: "500 characters, no overlap" },
   { id: "fixed-10", name: "Fixed 500 + 10%", description: "500 characters, 50-character overlap" },
   { id: "fixed-25", name: "Fixed 500 + 25%", description: "500 characters, 125-character overlap" },
-  { id: "recursive", name: "Recursive", description: "Paragraph, sentence, whitespace, then hard cut" },
-  { id: "sentence-window", name: "Sentence window", description: "Index one sentence, return it with two neighbors" },
-  { id: "parent-document", name: "Parent document", description: "Index 250-character children, return 1,000-character parents" },
-  { id: "semantic", name: "Semantic (embeddings)", description: "80th-percentile adjacent-sentence embedding distance" },
+  { id: "recursive", name: "Paragraph breaks first", description: "Paragraph, sentence, whitespace, then hard cut" },
+  { id: "sentence-window", name: "Nearby sentences", description: "Index one sentence, return it with up to two neighbors per side" },
+  { id: "parent-document", name: "Longer passage", description: "Index 250-character children, return 1,000-character parents" },
+  { id: "semantic", name: "Topic changes", description: "80th-percentile adjacent-sentence embedding distance" },
   { id: "fixed-1000", name: "Fixed 1000", description: "1,000 characters, no overlap" },
 ];
 
 let benchmark = null;
 let examples = null;
 let meta = null;
-let sortKey = "ndcg_at_10";
+let sortKey = "recall_at_budget";
 let sortDirection = -1;
 let activeController = null;
 let requestCount = 0;
@@ -45,28 +45,30 @@ function makeChunk(text, start, end, indexStart = start, indexEnd = end) {
 }
 
 function sentenceRanges(text) {
-  const ranges = [...text.matchAll(/\s*[^.!?]+(?:[.!?]+(?=\s|$)|$)/g)].map((match) => [match.index, match.index + match[0].length]);
-  if (!ranges.length) return text ? [[0, text.length]] : [];
-  if (ranges.at(-1)[1] < text.length) ranges.push([ranges.at(-1)[1], text.length]);
-  return ranges;
+  const ends = [...text.matchAll(/[.!?]+(?=\s|$)/g)].map(match => match.index + match[0].length);
+  if (text && ends.at(-1) !== text.length) ends.push(text.length);
+  return ends.map((end, i) => [ends[i - 1] ?? 0, end]);
 }
 
 function structuralChunks(text, size = 500) {
   if (text.length <= size) return text ? [makeChunk(text, 0, text.length)] : [];
   const chunks = [];
-  const separators = ["\n\n", ". ", "? ", "! ", "\n", " "];
+  const separators = [["\n\n"], [". ", "? ", "! "], ["\n", " "]];
   for (let start = 0; start < text.length;) {
     const hardEnd = Math.min(text.length, start + size);
     let end = hardEnd;
     if (hardEnd < text.length) {
       const floor = start + Math.floor(size / 2);
-      const candidates = separators
-        .map((separator) => {
-          const position = text.lastIndexOf(separator, hardEnd);
-          return position >= floor ? position + separator.length : -1;
-        })
-        .filter((position) => position >= 0);
-      if (candidates.length) end = Math.max(...candidates);
+      for (const group of separators) {
+        const candidates = group.map((sep) => {
+          const pos = text.lastIndexOf(sep, hardEnd - sep.length);
+          return pos >= floor ? pos + sep.length : -1;
+        });
+        if (Math.max(...candidates) >= 0) {
+          end = Math.max(...candidates);
+          break;
+        }
+      }
     }
     chunks.push(makeChunk(text, start, end));
     start = end;
@@ -218,9 +220,7 @@ function buildBm25Ranker(texts, k1 = 1.2, b = 0.75) {
         scores.set(index, (scores.get(index) || 0) + idf * frequency * (k1 + 1) / normalizer);
       });
     });
-    const ordered = [...scores].sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([index]) => index);
-    for (let index = 0; index < rows.length; index += 1) if (!scores.has(index)) ordered.push(index);
-    return ordered;
+    return [...scores].sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([index]) => index);
   };
 }
 
@@ -247,6 +247,10 @@ function strategyValue(strategy, key) {
   return key === "name" ? strategy.name : strategy.metrics[key];
 }
 
+function budgetHits(strategy) {
+  return Math.round(strategy.metrics.recall_at_budget * meta.question_count);
+}
+
 function renderLeaderboard() {
   const tbody = $("#leaderboard-table").tBodies[0];
   tbody.textContent = "";
@@ -262,6 +266,7 @@ function renderLeaderboard() {
     if (strategy.id === benchmark.winner) tr.className = "winner";
     const values = [
       strategy.name,
+      budgetHits(strategy),
       ...KS.map((k) => formatScore(strategy.metrics[`recall_at_${k}`])),
       formatScore(strategy.metrics.mrr_at_10),
       formatScore(strategy.metrics.ndcg_at_10),
@@ -325,7 +330,7 @@ function colorFor(strategy, index) {
 function renderRecallChart() {
   const chart = $("#recall-chart");
   chart.textContent = "";
-  chart.appendChild(svgNode("title", {}, "Recall at ranks 1, 3, 5, and 10 for every chunking strategy"));
+  chart.appendChild(svgNode("title", {}, "Share of questions with answers in the first 1, 3, 5, and 10 results"));
   const plot = { left: 64, right: 860, top: 24, bottom: 260 };
   const recallY = (value) => plot.bottom - ((value - 0.6) / 0.4) * (plot.bottom - plot.top); // starts at 0.6 so the lines separate
   for (let tick = 6; tick <= 10; tick += 1) {
@@ -337,8 +342,8 @@ function renderRecallChart() {
     const x = plot.left + index * ((plot.right - plot.left) / (KS.length - 1));
     chart.append(svgNode("text", { x, y: plot.bottom + 24, "text-anchor": "middle" }, String(k)));
   });
-  chart.append(svgNode("text", { x: (plot.left + plot.right) / 2, y: 306, "text-anchor": "middle", class: "axis-label" }, "retrieval rank k"));
-  chart.append(svgNode("text", { x: 16, y: (plot.top + plot.bottom) / 2, transform: `rotate(-90 16 ${(plot.top + plot.bottom) / 2})`, "text-anchor": "middle", class: "axis-label" }, "query recall (axis starts at 0.6)"));
+  chart.append(svgNode("text", { x: (plot.left + plot.right) / 2, y: 306, "text-anchor": "middle", class: "axis-label" }, "Results read"));
+  chart.append(svgNode("text", { x: 16, y: (plot.top + plot.bottom) / 2, transform: `rotate(-90 16 ${(plot.top + plot.bottom) / 2})`, "text-anchor": "middle", class: "axis-label" }, "Share found (starts at 0.6)"));
 
   benchmark.strategies.forEach((strategy, strategyIndex) => {
     const points = KS.map((k, index) => {
@@ -366,8 +371,8 @@ function renderRecallChart() {
 function renderCostChart() {
   const chart = $("#cost-chart");
   chart.textContent = "";
-  const tokenLabel = meta.token_counting.estimated ? "estimated context tokens" : "context tokens";
-  chart.appendChild(svgNode("title", {}, `nDCG at 10 against ${tokenLabel} required to exceed 90 percent recall`));
+  const tokenLabel = meta.token_counting.estimated ? "Estimated text units" : "Text units";
+  chart.appendChild(svgNode("title", {}, `Ranking score at 10 compared with ${tokenLabel} needed to find over 90 percent of answers`));
   const plot = { left: 72, right: 850, top: 24, bottom: 282 };
   const defined = benchmark.strategies.map((strategy) => strategy.metrics.context_tokens_to_90).filter((value) => value != null);
   const maxCost = Math.max(...defined, 1);
@@ -383,8 +388,8 @@ function renderCostChart() {
     const x = plot.left + (tick / 4) * (plot.right - plot.left);
     chart.append(svgNode("text", { x, y: plot.bottom + 22, "text-anchor": "middle" }, Math.round((tick / 4) * maxX).toLocaleString()));
   }
-  chart.append(svgNode("text", { x: (plot.left + plot.right) / 2, y: 330, "text-anchor": "middle", class: "axis-label" }, `${tokenLabel} at threshold (right edge = threshold not reached)`));
-  chart.append(svgNode("text", { x: 16, y: (plot.top + plot.bottom) / 2, transform: `rotate(-90 16 ${(plot.top + plot.bottom) / 2})`, "text-anchor": "middle", class: "axis-label" }, "nDCG@10"));
+  chart.append(svgNode("text", { x: (plot.left + plot.right) / 2, y: 330, "text-anchor": "middle", class: "axis-label" }, `${tokenLabel} needed to find over 90% of answers (far right = missed goal)`));
+  chart.append(svgNode("text", { x: 16, y: (plot.top + plot.bottom) / 2, transform: `rotate(-90 16 ${(plot.top + plot.bottom) / 2})`, "text-anchor": "middle", class: "axis-label" }, "Match order (top 10)"));
   const labels = [];
   const byScore = benchmark.strategies.map((strategy, index) => [strategy, index]).sort((a, b) => b[0].metrics.ndcg_at_10 - a[0].metrics.ndcg_at_10);
   byScore.forEach(([strategy, index]) => {
@@ -446,14 +451,14 @@ function renderInspector() {
       node.className = "chunk-span";
       node.dataset.overlap = String(coverage.length > 1);
       node.dataset.odd = String(coverage[0] % 2 === 1);
-      node.title = `Returned chunk${coverage.length > 1 ? "s" : ""}: ${coverage.join(", ")}`;
+      node.title = `Passage${coverage.length > 1 ? "s" : ""}: ${coverage.join(", ")}`;
     }
     node.textContent = documentData.text.slice(start, end);
     fragment.appendChild(node);
   }
   output.appendChild(fragment);
   const indexedDifferent = chunks.some((item) => item.index_start !== item.start || item.index_end !== item.end);
-  $("#inspector-summary").textContent = `${chunks.length} returned contexts${indexedDifferent ? "; indexed spans are smaller than returned context" : ""}.`;
+  $("#inspector-summary").textContent = `${chunks.length} passages${indexedDifferent ? ". The search checks shorter sections and shows more text around each match" : ""}.`;
   syncUrl();
 }
 
@@ -512,10 +517,10 @@ function parsePairs(text) {
   return lines.map((line, index) => {
     const tab = line.indexOf("\t");
     if (tab < 1 || tab === line.length - 1) throw new Error(`Line ${index + 1} needs a tab between question and answer.`);
-    return {
-      question: line.slice(0, tab).trim(),
-      answers: line.slice(tab + 1).split("||").map((answer) => answer.trim()).filter(Boolean),
-    };
+    const question = line.slice(0, tab).trim();
+    const answers = line.slice(tab + 1).split("||").map((answer) => answer.trim()).filter(Boolean);
+    if (!question || !answers.length) throw new Error(`Line ${index + 1} needs a question and an answer.`);
+    return { question, answers };
   });
 }
 
@@ -525,7 +530,7 @@ function setLiveStatus(message, state = "") {
 }
 
 async function fetchEmbeddingBatch(inputs, key, signal) {
-  if (requestCount >= MAX_REQUESTS) throw new Error("The 8-request cap was reached.");
+  if (requestCount >= MAX_REQUESTS) throw new Error("The test reached its limit of 8 requests.");
   requestCount += 1;
   $("#request-count").textContent = `${requestCount} / ${MAX_REQUESTS}`;
   const timeoutController = new AbortController();
@@ -539,11 +544,19 @@ async function fetchEmbeddingBatch(inputs, key, signal) {
       body: JSON.stringify({ model: MODEL, input: inputs, encoding_format: "float" }),
       signal: timeoutController.signal,
     });
-    if (!response.ok) throw new Error(`OpenAI embeddings request failed with HTTP ${response.status}.`);
+    if (!response.ok) throw new Error(`OpenAI could not process the request (HTTP ${response.status}).`);
     const payload = await response.json();
-    return payload.data.sort((a, b) => a.index - b.index).map((item) => item.embedding);
+    const data = payload?.data;
+    if (!Array.isArray(data) || data.length !== inputs.length) throw new Error("OpenAI returned incomplete results (embeddings).");
+    return data.sort((a, b) => a.index - b.index).map((item, index) => {
+      const vector = item.embedding;
+      if (item.index !== index || !Array.isArray(vector) || !vector.every(Number.isFinite) || !vector.some(Boolean)) {
+        throw new Error("OpenAI returned unusable results (embeddings).");
+      }
+      return vector;
+    });
   } catch (error) {
-    if (timeoutController.signal.aborted) throw new Error(signal.aborted ? "Run aborted." : "Embedding request timed out after 30 seconds.");
+    if (timeoutController.signal.aborted) throw new Error(signal.aborted ? "Test stopped." : "OpenAI request timed out after 30 seconds.");
     throw error;
   } finally {
     clearTimeout(timer);
@@ -554,12 +567,14 @@ async function fetchEmbeddingBatch(inputs, key, signal) {
 async function embedTexts(texts, key, signal, map = new Map()) {
   const unique = [...new Set(texts)].filter((text) => !map.has(text));
   if (map.size + unique.length > MAX_INPUTS) {
-    throw new Error(`This run needs ${map.size + unique.length} embedding inputs. The cap is ${MAX_INPUTS}.`);
+    throw new Error(`This run needs ${map.size + unique.length} pieces of text. The limit is ${MAX_INPUTS}.`);
   }
   for (let offset = 0; offset < unique.length; offset += BATCH_SIZE) {
-    setLiveStatus(`Embedding batch ${Math.floor(offset / BATCH_SIZE) + 1}.`);
+    setLiveStatus(`Sending texts to OpenAI, group ${Math.floor(offset / BATCH_SIZE) + 1}.`);
     const batch = unique.slice(offset, offset + BATCH_SIZE);
     const vectors = await fetchEmbeddingBatch(batch, key, signal);
+    const dimensions = map.values().next().value?.length ?? vectors[0].length;
+    if (vectors.some(v => v.length !== dimensions)) throw new Error("OpenAI returned results of different sizes (embeddings).");
     batch.forEach((text, index) => map.set(text, vectors[index]));
   }
   return map;
@@ -593,11 +608,12 @@ function scoreLiveStrategy(chunks, pairs, vectorMap) {
 
 async function runLive(event) {
   event.preventDefault();
+  $("#live-results").hidden = true;
   const key = ($("#api-key").value || storedKey()).trim();
   const text = $("#document-text").value;
   let pairs;
   if (!key) {
-    setLiveStatus("Add an OpenAI API key.", "error");
+    setLiveStatus("Add an OpenAI account key.", "error");
     $("#api-key").focus();
     return;
   }
@@ -626,12 +642,12 @@ async function runLive(event) {
   $("#run-live").disabled = true;
   $("#run-live").textContent = "Running…";
   $("#abort-live").disabled = false;
-  $("#live-results").hidden = true;
+  $("#document-file").disabled = true;
 
   try {
     const sentences = sentenceRanges(text);
     if (sentences.length > 500) throw new Error("The document has more than 500 sentences. Shorten it before running.");
-    setLiveStatus("Embedding sentences for semantic breakpoints.");
+    setLiveStatus("Checking where the topic changes.");
     const sentenceTexts = sentences.map(([start, end]) => text.slice(start, end));
     const vectorMap = await embedTexts(sentenceTexts, key, activeController.signal);
     const sentenceVectors = sentenceTexts.map((sentence) => vectorMap.get(sentence));
@@ -649,14 +665,15 @@ async function runLive(event) {
       metrics: scoreLiveStrategy(chunksByStrategy[strategy.id], pairs, vectorMap),
     }));
     renderLiveResults(results);
-    setLiveStatus(`Complete. ${pairs.length} labeled queries scored across 8 strategies.`, "ok");
+    setLiveStatus(`Complete. ${pairs.length} questions tested with 8 methods.`, "ok");
   } catch (error) {
     setLiveStatus(error.message, "error");
   } finally {
     activeController = null;
     $("#run-live").disabled = false;
-    $("#run-live").textContent = "Run Benchmark";
+    $("#run-live").textContent = "Run test";
     $("#abort-live").disabled = true;
+    $("#document-file").disabled = false;
   }
 }
 
@@ -728,31 +745,43 @@ function runSelftest() {
   return { passed, failed };
 }
 
+async function loadDocument(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const input = $("#document-text");
+  input.value = "";
+  $("#live-results").hidden = true;
+  try {
+    if (file.size > 100000) throw new Error("File exceeds 100 KB.");
+    const text = await file.text();
+    if (event.target.files[0] !== file) return;
+    if (text.length > 25000) throw new Error("File exceeds 25,000 characters.");
+    input.value = text;
+    setLiveStatus("File loaded.");
+  } catch (error) {
+    if (event.target.files[0] !== file) return;
+    event.target.value = "";
+    setLiveStatus(`Could not load file. ${error.message}`, "error");
+  }
+}
+
 async function init() {
   $("#api-key").value = storedKey();
   $("#api-key").addEventListener("input", (event) => saveKey(event.target.value.trim()));
   $("#forget-key").addEventListener("click", () => {
-    if (!confirm("Forget the API key stored for this tab?")) return;
+    if (!confirm("Forget the OpenAI key stored for this tab?")) return;
     saveKey("");
     $("#api-key").value = "";
     setLiveStatus("Key cleared from this tab.", "ok");
   });
-  $("#document-file").addEventListener("change", async (event) => {
-    const file = event.target.files[0];
-    if (!file) return;
-    if (file.size > 100000) {
-      setLiveStatus("File is too large. Use a plain-text file under 100 KB.", "error");
-      return;
-    }
-    $("#document-text").value = (await file.text()).slice(0, 25000);
-  });
+  $("#document-file").addEventListener("change", loadDocument);
   $("#live-form").addEventListener("submit", runLive);
   $("#abort-live").addEventListener("click", () => activeController?.abort());
   $("#inspector-strategy").addEventListener("change", renderInspector);
   $("#inspector-document").addEventListener("change", renderInspector);
   $("#inspector-more").addEventListener("click", (event) => {
     const short = $("#chunk-inspector").toggleAttribute("data-short");
-    event.target.textContent = short ? "Show the whole document" : "Show less";
+    event.target.textContent = short ? "Show the whole excerpt" : "Show less";
     event.target.setAttribute("aria-expanded", String(!short));
     if (short) event.target.scrollIntoView({ block: "center", behavior: "instant" });
   });
@@ -775,22 +804,27 @@ async function init() {
 
   try {
     const responses = await Promise.all(["results", "examples", "meta"].map((name) => fetch(`data/${name}.json`, { cache: "no-store" })));
-    if (responses.some((response) => !response.ok)) throw new Error("Committed benchmark artifacts are missing.");
+    if (responses.some((response) => !response.ok)) throw new Error("The saved results are missing.");
     [benchmark, examples, meta] = await Promise.all(responses.map((response) => response.json()));
     const params = new URLSearchParams(location.search);
-    if (["name", "recall_at_1", "recall_at_3", "recall_at_5", "recall_at_10", "mrr_at_10", "ndcg_at_10", "mean_chunk_tokens", "context_tokens_to_90"].includes(params.get("sort"))) {
+    if (["name", "recall_at_budget", "recall_at_1", "recall_at_3", "recall_at_5", "recall_at_10", "mrr_at_10", "ndcg_at_10", "mean_chunk_tokens", "context_tokens_to_90"].includes(params.get("sort"))) {
       sortKey = params.get("sort");
       sortDirection = params.get("dir") === "asc" ? 1 : -1;
     }
+    const leaders = [...benchmark.strategies].sort((a, b) => b.metrics.recall_at_budget - a.metrics.recall_at_budget || b.metrics.ndcg_at_10 - a.metrics.ndcg_at_10);
+    $("#best-hits").textContent = budgetHits(leaders[0]);
+    $("#best-split").textContent = `answers found by ${leaders[0].name}`;
+    $("#next-hits").textContent = budgetHits(leaders[1]);
+    $("#next-split").textContent = `answers found by ${leaders[1].name}`;
     $("#meta-corpus").textContent = meta.source;
     $("#meta-sample").textContent = `${meta.article_count} articles / ${meta.question_count} questions`;
-    $("#meta-model").textContent = meta.retriever.toUpperCase();
+    $("#meta-model").textContent = `Search for matching words (${meta.retriever.toUpperCase()})`;
     $("#meta-seed").textContent = String(meta.seed);
     if (meta.token_counting.estimated) {
-      $("#mean-token-heading").textContent = "Est. Mean Chunk Tokens";
-      $("#context-token-heading").textContent = "Est. Context Tokens to >90%";
-      $("#cost-figure-caption").textContent = "nDCG@10 vs estimated context tokens to >90% recall";
-      $("#token-note").textContent = `Every token count in this committed run is estimated using ${meta.token_counting.method}.`;
+      $("#mean-token-heading").textContent = "Average length (est.)";
+      $("#context-token-heading").textContent = "Length to find >90% (est.)";
+      $("#cost-figure-caption").textContent = "Ranking score and estimated text needed to find over 90% of answers";
+      $("#token-note").textContent = `Length counts small pieces of text (tokens). Both length columns are estimates.`;
     }
     renderLeaderboard();
     renderRecallChart();
@@ -798,11 +832,11 @@ async function init() {
     populateExplorerControls();
     const formattedDate = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" })
       .format(new Date(`${meta.date}T00:00:00`));
-    $("#load-status").textContent = `Committed run loaded: ${formattedDate}.`;
+    $("#load-status").textContent = `Saved results from ${formattedDate}.`;
     $("#load-status").dataset.state = "ok";
   } catch (error) {
     ["meta-corpus", "meta-sample", "meta-model", "meta-seed"].forEach((id) => {
-      $(id).textContent = "artifact unavailable";
+      $(id).textContent = "unavailable";
     });
     $("#load-status").textContent = error.message;
     $("#load-status").dataset.state = "error";

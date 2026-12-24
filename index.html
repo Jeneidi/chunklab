@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ChunkLab | RAG Chunking Benchmark</title>
-  <meta name="description" content="Compare 8 RAG chunking strategies on SQuAD retrieval quality, context cost, and real failure cases.">
+  <title>ChunkLab | Finding answers with keyword search</title>
+  <meta name="description" content="Compare 8 ways to split documents for keyword search. See which finds the most answers within 5,000 characters.">
   <meta name="theme-color" content="#FFB81C">
   <meta name="color-scheme" content="light">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23FFB81C'/%3E%3Cg transform='translate(4 4) scale(.667)' fill='none' stroke='%23111' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z'/%3E%3Cpath d='m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65'/%3E%3Cpath d='m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65'/%3E%3C/g%3E%3C/svg%3E">
@@ -24,10 +24,10 @@
       </a>
       <nav class="desk-nav" aria-label="Sections">
         <ul class="nav-links">
-          <li><a href="#leaderboard">Leaderboard</a></li>
+          <li><a href="#leaderboard">Results</a></li>
           <li><a href="#analysis">Analysis</a></li>
-          <li><a href="#live">Live run</a></li>
-          <li><a href="#method">Method</a></li>
+          <li><a href="#live">Try it</a></li>
+          <li><a href="#technical">Technical details</a></li>
         </ul>
       </nav>
       <div class="header-actions">
@@ -35,20 +35,20 @@
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
           <span>GitHub</span>
         </a>
-        <a class="btn btn-primary header-cta" href="#live">Run a live test</a>
+        <a class="btn btn-primary header-cta" href="#live">Try your text</a>
         <button type="button" class="menu-btn" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span><span></span><span></span></button>
       </div>
     </div>
     <div class="mobile-nav" id="mobile-menu">
       <div class="mobile-nav-inner">
         <ul class="mobile-nav-links">
-          <li><a href="#leaderboard">Leaderboard</a></li>
+          <li><a href="#leaderboard">Results</a></li>
           <li><a href="#analysis">Analysis</a></li>
-          <li><a href="#live">Live run</a></li>
-          <li><a href="#method">Method</a></li>
+          <li><a href="#live">Try it</a></li>
+          <li><a href="#technical">Technical details</a></li>
           <li><a href="https://github.com/Jeneidi/chunklab" target="_blank" rel="noopener">GitHub</a></li>
         </ul>
-        <a class="btn btn-primary mobile-nav-cta" href="#live">Run a live test</a>
+        <a class="btn btn-primary mobile-nav-cta" href="#live">Try your text</a>
       </div>
     </div>
   </header>
@@ -57,14 +57,14 @@
     <section class="hero wrap" id="top" aria-labelledby="page-title">
       <div class="hero-text">
       <h1 id="page-title" class="display">
-        <span class="line"><span>Chunking</span></span>
-        <span class="line"><span>by vibes?</span></span>
-        <span class="line"><span>Measure it.</span></span>
+        <span class="line"><span>Where to</span></span>
+        <span class="line"><span>split the</span></span>
+        <span class="line"><span>text?</span></span>
       </h1>
-      <p class="lead hero-sub">Before an AI can search a long document, the document is cut into pieces, called chunks. ChunkLab tests 8 ways to cut the same 40 articles, with the same 800 questions, to see which pieces bring back the answer.</p>
+      <p class="lead hero-sub">A search result can cut an answer in half. ChunkLab compares eight ways to divide 40 articles into passages so readers can find complete answers.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#leaderboard">See the scorecard</a>
-        <a class="btn btn-ghost" href="#live">Run your own text</a>
+        <a class="btn btn-ghost" href="#live">Try your own text</a>
       </div>
       </div>
 <svg class="hero-scene scene" viewBox="0 0 800 640" aria-hidden="true">
@@ -93,45 +93,46 @@
         <div>
           <h2 id="leaderboard-title" class="h2">Search Scorecard</h2>
         </div>
-        <p>Each row is one way to cut the text, scored by the same keyword search (BM25). Click a column heading to sort. The highlighted row has the highest nDCG@10 (did the right pieces come first?), with context cost as the tie-breaker.</p>
+        <p>We checked the first 5,000 characters of results for each question. Splitting at paragraph breaks first (Recursive) found 733 of 800 answers. Splitting every 500 characters (Fixed 500) found 688. Select a heading to sort.</p>
       </div>
       <div class="table-shell" tabindex="0" aria-label="Scrollable benchmark leaderboard">
         <table id="leaderboard-table">
           <thead>
             <tr>
-              <th scope="col"><button type="button" data-sort="name">Strategy</button></th>
-              <th scope="col"><button type="button" data-sort="recall_at_1">R@1</button></th>
-              <th scope="col"><button type="button" data-sort="recall_at_3">R@3</button></th>
-              <th scope="col"><button type="button" data-sort="recall_at_5">R@5</button></th>
-              <th scope="col"><button type="button" data-sort="recall_at_10">R@10</button></th>
-              <th scope="col"><button type="button" data-sort="mrr_at_10">MRR@10</button></th>
-              <th scope="col"><button type="button" data-sort="ndcg_at_10">nDCG@10</button></th>
-              <th scope="col"><button id="mean-token-heading" type="button" data-sort="mean_chunk_tokens">Mean Chunk Tokens</button></th>
-              <th scope="col"><button id="context-token-heading" type="button" data-sort="context_tokens_to_90">Context Tokens to &gt;90%</button></th>
+              <th scope="col"><button type="button" data-sort="name">Method</button></th>
+              <th scope="col"><button type="button" data-sort="recall_at_budget">Answers in 5,000 characters</button></th>
+              <th scope="col"><button type="button" data-sort="recall_at_1">First result</button></th>
+              <th scope="col"><button type="button" data-sort="recall_at_3">First 3</button></th>
+              <th scope="col"><button type="button" data-sort="recall_at_5">First 5</button></th>
+              <th scope="col"><button type="button" data-sort="recall_at_10">First 10</button></th>
+              <th scope="col"><button type="button" data-sort="mrr_at_10">First match (top 10)</button></th>
+              <th scope="col"><button type="button" data-sort="ndcg_at_10">Match order (top 10)</button></th>
+              <th scope="col"><button id="mean-token-heading" type="button" data-sort="mean_chunk_tokens">Average length</button></th>
+              <th scope="col"><button id="context-token-heading" type="button" data-sort="context_tokens_to_90">Length to find &gt;90%</button></th>
             </tr>
           </thead>
           <tbody></tbody>
         </table>
       </div>
-      <p class="table-note">n/a means recall never exceeded 90% at k = 1, 3, 5, or 10. <span id="token-note"></span></p>
+      <p class="table-note">“First 3” shows how often the first 3 results include a marked answer. Higher scores mean the first match or all matches appeared earlier. “n/a” means the method never found over 90% of answers in 1, 3, 5 or 10 results. <span id="token-note"></span></p>
     </section>
 
     <section class="section band" aria-labelledby="facts-title">
       <div class="wrap">
-        <h2 id="facts-title" class="h2">Same text, same questions, same search. Only the cuts changed.</h2>
+        <h2 id="facts-title" class="h2">Which split finds the most answers in 5,000 characters per question?</h2>
         <div class="stats" aria-label="Benchmark highlights">
-          <div class="stat"><b>8</b><span>chunking strategies</span></div>
-          <div class="stat"><b>800</b><span>labeled questions</span></div>
-          <div class="stat"><b>93.125%</b><span>questions with the answer in the top 10 pieces (best Recall@10)</span></div>
-          <div class="stat"><b>5.875</b><span>points between the best and worst way to cut (Recall@10)</span></div>
+          <div class="stat"><b>8</b><span>ways to split text</span></div>
+          <div class="stat"><b>800</b><span>questions with known answers</span></div>
+          <div class="stat"><b id="best-hits">...</b><span id="best-split">Top strategy</span></div>
+          <div class="stat"><b id="next-hits">...</b><span id="next-split">Runner-up</span></div>
         </div>
         <dl class="run-meta" aria-label="Benchmark run metadata">
-          <div><dt>corpus</dt><dd id="meta-corpus">loading...</dd></div>
+          <div><dt>Wikipedia questions</dt><dd id="meta-corpus">loading...</dd></div>
           <div><dt>sample</dt><dd id="meta-sample">loading...</dd></div>
-          <div><dt>retriever</dt><dd id="meta-model">loading...</dd></div>
-          <div><dt>seed</dt><dd id="meta-seed">loading...</dd></div>
+          <div><dt>Search method</dt><dd id="meta-model">loading...</dd></div>
+          <div><dt>sample number</dt><dd id="meta-seed">loading...</dd></div>
         </dl>
-        <p id="load-status" class="status" role="status">Loading committed benchmark artifacts...</p>
+        <p id="load-status" class="status" role="status">Loading saved results...</p>
       </div>
     </section>
 
@@ -139,18 +140,18 @@
       <div class="wrap">
         <div class="section-head">
           <div>
-            <h2 id="analysis-title" class="h2">Quality and Context Cost</h2>
+            <h2 id="analysis-title" class="h2">How much text does a reader need?</h2>
           </div>
-          <p>The leaderboard above is the text alternative for both plots.</p>
+          <p>“Fixed 500 + 25%” uses 500 characters per passage. The next passage repeats the last 125 characters. The table above gives the values for both charts.</p>
         </div>
         <div class="chart-grid">
           <figure>
-            <figcaption>Recall@k</figcaption>
-            <div class="scroll"><svg id="recall-chart" class="chart" viewBox="0 0 900 380" role="img" aria-label="Recall at k for 8 chunking strategies"></svg></div>
+            <figcaption>Share of questions with an answer in the first few results</figcaption>
+            <div class="scroll"><svg id="recall-chart" class="chart" viewBox="0 0 900 380" role="img" aria-label="How often each of 8 methods finds an answer as readers see more results"></svg></div>
           </figure>
           <figure>
-            <figcaption id="cost-figure-caption">nDCG@10 vs context tokens to &gt;90% recall</figcaption>
-            <div class="scroll"><svg id="cost-chart" class="chart" viewBox="0 0 900 380" role="img" aria-label="Retrieval quality plotted against context token cost"></svg></div>
+            <figcaption id="cost-figure-caption">Ranking score and text needed to find over 90% of answers</figcaption>
+            <div class="scroll"><svg id="cost-chart" class="chart" viewBox="0 0 900 380" role="img" aria-label="Ranking score compared with the amount of text needed"></svg></div>
           </figure>
         </div>
       </div>
@@ -159,45 +160,45 @@
     <section id="inspector" class="section wrap" aria-labelledby="inspector-title">
       <div class="section-head">
         <div>
-          <h2 id="inspector-title" class="h2">See the Boundaries</h2>
+          <h2 id="inspector-title" class="h2">Where does each passage end?</h2>
         </div>
-        <p>Each change of color is a cut. Black text sits in more than 1 chunk, because the pieces overlap.</p>
+        <p>“Sentence window” shows nearby sentences. “Parent document” shows a larger passage around a match. “Semantic” splits when the vocabulary changes. Each excerpt starts fresh. Black marks shared text. Hover to see passage numbers.</p>
       </div>
       <div class="controls">
-        <label for="inspector-strategy">Strategy</label>
-        <select id="inspector-strategy" class="control" name="inspector-strategy" required><option value="">Select a strategy</option></select>
+        <label for="inspector-strategy">Method</label>
+        <select id="inspector-strategy" class="control" name="inspector-strategy" required><option value="">Select a method</option></select>
         <label for="inspector-document">Document</label>
         <select id="inspector-document" class="control" name="inspector-document" required><option value="">Select a document</option></select>
       </div>
-      <p id="inspector-summary" class="status">Select a strategy and document.</p>
-      <div id="chunk-inspector" class="text-view" aria-live="polite" data-short></div>
-      <button id="inspector-more" type="button" class="btn btn-ghost" aria-expanded="false">Show the whole document</button>
+      <p id="inspector-summary" class="status">Select a method and document.</p>
+      <div id="chunk-inspector" class="text-view source-text" aria-live="polite" data-short></div>
+      <button id="inspector-more" type="button" class="btn btn-ghost" aria-expanded="false">Show the whole excerpt</button>
     </section>
 
     <section id="failures" class="section wrap" aria-labelledby="failures-title">
       <div class="section-head">
         <div>
-          <h2 id="failures-title" class="h2">Inspect a Miss</h2>
+          <h2 id="failures-title" class="h2">What did the search miss?</h2>
         </div>
-        <p>These examples missed the gold answer in the top five retrieved contexts.</p>
+        <p>Here the first five results all missed the marked answer. Compare the answer with the first result.</p>
       </div>
       <div class="controls">
-        <label for="failure-strategy">Strategy</label>
-        <select id="failure-strategy" class="control" name="failure-strategy" required><option value="">Select a strategy</option></select>
-        <label for="failure-example">Failure</label>
+        <label for="failure-strategy">Method</label>
+        <select id="failure-strategy" class="control" name="failure-strategy" required><option value="">Select a method</option></select>
+        <label for="failure-example">Missed question</label>
         <select id="failure-example" class="control" name="failure-example" required><option value="">Select an example</option></select>
       </div>
-      <p id="failure-question" class="failure-question">Select a recorded failure.</p>
+      <p id="failure-question" class="failure-question">Choose a question.</p>
       <div class="failure-grid">
         <article class="card">
-          <h3 class="h3">Right answer (gold span)</h3>
+          <h3 class="h3">Marked answer</h3>
           <p id="gold-document" class="micro"></p>
-          <pre id="gold-span" class="code"></pre>
+          <pre id="gold-span" class="code source-text"></pre>
         </article>
         <article class="card">
-          <h3 class="h3">Top retrieved chunk</h3>
+          <h3 class="h3">First search result</h3>
           <p id="retrieved-document" class="micro"></p>
-          <pre id="retrieved-chunk" class="code"></pre>
+          <pre id="retrieved-chunk" class="code source-text"></pre>
         </article>
       </div>
     </section>
@@ -206,16 +207,16 @@
       <div class="wrap">
         <div class="section-head">
           <div>
-            <h2 id="live-title" class="h2">Run the Same Benchmark on Your Text</h2>
+            <h2 id="live-title" class="h2">Try a search that compares meaning</h2>
           </div>
-          <p>Your browser cuts the text, an AI compares meanings (an embedding search) to find pieces, and the same formulas score the result. The live semantic strategy compares neighboring sentences by meaning instead of the committed word-count stand-in (TF-IDF proxy). No server is involved.</p>
+          <p>Here, a passage can match your question even if it uses different words. Your browser sends your text and questions to OpenAI, which may charge you. Your browser ranks the passages and looks for your answers. Common phrases can match the wrong passage. This test has no shared character limit.</p>
         </div>
         <div class="live-grid">
           <form id="live-form">
             <div class="field">
-              <label class="label" for="api-key">Password for the OpenAI service (API key)</label>
+              <label class="label" for="api-key">OpenAI access key for the optional test</label>
               <input id="api-key" class="control" name="api-key" type="password" autocomplete="off" spellcheck="false" aria-describedby="live-status" placeholder="Example: sk-...">
-              <p>Your key stays in sessionStorage for this tab, is sent only to api.openai.com over HTTPS, and is never logged. Use Forget key to clear it.</p>
+              <p>The key lets this test use your account. Your browser sends it securely to api.openai.com and saves it in this tab when possible. Select Forget key to clear it.</p>
             </div>
             <div class="button-row">
               <button id="forget-key" type="button" class="btn btn-ghost">Forget key</button>
@@ -225,34 +226,34 @@
               <textarea id="document-text" class="control" name="document-text" rows="10" maxlength="25000" autocomplete="off" aria-describedby="live-status" placeholder="Paste up to 25,000 characters of plain text..."></textarea>
             </div>
             <div class="field">
-              <label class="label" for="document-file">Or load a text file</label>
+              <label class="label" for="document-file">Or load a text file (up to 100 KB and 25,000 characters)</label>
               <input id="document-file" class="control file-control" name="document-file" type="file" autocomplete="off" accept=".txt,.md,text/plain,text/markdown">
             </div>
             <div class="field">
               <label class="label" for="qa-pairs">Question and answer pairs</label>
-              <textarea id="qa-pairs" class="control" name="qa-pairs" rows="7" autocomplete="off" aria-describedby="live-status" placeholder="Example: Question 1[TAB]gold answer...&#10;Question 2[TAB]gold answer..."></textarea>
-              <p>1 pair per line, separated by a tab. Add 2 to 20 pairs. Answers may use <code>||</code> for accepted variants.</p>
+              <textarea id="qa-pairs" class="control" name="qa-pairs" rows="7" autocomplete="off" aria-describedby="live-status" placeholder="Example: Question 1[TAB]answer...&#10;Question 2[TAB]answer..."></textarea>
+              <p>1 pair per line, separated by a tab. Add 2 to 20 pairs. Type two vertical bars (<code>||</code>) between alternative answers.</p>
             </div>
             <div class="button-row">
-              <button id="run-live" type="submit" class="btn btn-primary">Run benchmark</button>
-              <button id="abort-live" type="button" class="btn btn-ghost" disabled>Abort</button>
+              <button id="run-live" type="submit" class="btn btn-primary">Run test</button>
+              <button id="abort-live" type="button" class="btn btn-ghost" disabled>Stop</button>
             </div>
           </form>
           <aside class="run-monitor" aria-labelledby="monitor-title">
-            <h3 id="monitor-title" class="h3">Run Monitor</h3>
+            <h3 id="monitor-title" class="h3">Test progress</h3>
             <dl>
-              <div><dt>Embedding requests</dt><dd id="request-count">0 / 8</dd></div>
-              <div><dt>Input cap</dt><dd>1,200 texts</dd></div>
-              <div><dt>Timeout</dt><dd>30 s / request</dd></div>
-              <div><dt>Model</dt><dd>text-embedding-3-small</dd></div>
+              <div><dt>Groups of texts sent</dt><dd id="request-count">0 / 8</dd></div>
+              <div><dt>Text limit</dt><dd>1,200 texts</dd></div>
+              <div><dt>Time limit</dt><dd>30 s / request</dd></div>
+              <div><dt>What we compare</dt><dd>Meaning of the words</dd></div>
             </dl>
-            <p id="live-status" class="status" role="status" aria-live="polite">Ready. No key is needed for the committed benchmark above.</p>
+            <p id="live-status" class="status" role="status" aria-live="polite">Ready. You only need a key to test your own text.</p>
           </aside>
         </div>
-        <div id="live-results" class="table-shell live-results" hidden tabindex="0" aria-label="Scrollable live benchmark results">
+        <div id="live-results" class="table-shell live-results" hidden tabindex="0" aria-label="Your test results">
           <table>
             <thead>
-              <tr><th>Strategy</th><th>R@1</th><th>R@3</th><th>R@5</th><th>R@10</th><th>MRR@10</th><th>nDCG@10</th><th>Est. context tokens to &gt;90%</th></tr>
+              <tr><th>Method</th><th>First result</th><th>First 3</th><th>First 5</th><th>First 10</th><th>First match (top 10)</th><th>Match order (top 10)</th><th>Estimated text for &gt;90%</th></tr>
             </thead>
             <tbody></tbody>
           </table>
@@ -260,32 +261,32 @@
       </div>
     </section>
 
-    <section id="method" class="section wrap" aria-labelledby="method-title">
-      <div class="section-head">
+    <section id="technical" class="section wrap" aria-labelledby="method-title">
+      <div id="method" class="section-head">
         <div>
-          <h2 id="method-title" class="h2">The benchmark stays reproducible</h2>
+          <h2 id="method-title" class="h2">Technical details</h2>
         </div>
-        <p>Every strategy shares the corpus, questions, retriever, and metrics. Chunking is the variable.</p>
+        <p>All eight methods use the same questions, articles and BM25 search settings. They vary both the text indexed and the text returned.</p>
       </div>
       <div class="split">
         <article>
           <h3 class="h3">Method</h3>
-          <p class="prose">The committed run uses Okapi BM25 with k1 = 1.2 and b = 0.75. Tokens are lowercase alphanumerics split on every other character, with no stemming. A query is a hit when any returned context contains a case-insensitive, whitespace-normalized SQuAD gold answer string.</p>
+          <p class="prose">BM25 uses k1 = 1.2 and b = 0.75. It matches lowercase words and numbers without stemming. A hit requires a complete annotated answer at its original position in the source article. The search never sees the annotations.</p>
         </article>
         <ol class="steps">
           <li><div><b>Hold the data constant</b><p>SQuAD v1.1 dev paragraphs are grouped back into source articles. Seed 20260729 selects 40 articles and 800 labeled questions.</p></div></li>
-          <li><div><b>Split the corpus eight ways</b><p>Fixed, recursive, sentence-window, parent-document, semantic proxy, and fixed 1,000-character strategies each index their own chunks.</p></div></li>
-          <li><div><b>Rank and score</b><p>Recall@k, MRR@10, nDCG@10, and context cost quantify search quality (retrieval) and the context needed to clear 90% recall.</p></div></li>
+          <li><div><b>Split the corpus eight ways</b><p>Each method builds its own index. The Semantic (TF-IDF proxy) method looks for changes in word use between sentences.</p></div></li>
+          <li><div><b>Rank and score</b><p>Count the first 5,000 characters in rank order. Overlap uses space again. Cut the last chunk at the limit. The rank metrics use whole chunks without this limit. R@k measures recall at k. First match and match order are MRR@10 and nDCG@10. Higher nDCG@10 breaks ties.</p></div></li>
         </ol>
       </div>
       <div class="cards method-cards">
         <article class="card">
           <h3 class="h3">Data</h3>
-          <p>SQuAD v1.1 dev paragraphs are grouped back into source articles. The offline builder downloads the source file when it is absent and ranks indexed chunks locally with BM25.</p>
+          <p>SQuAD v1.1 dev paragraphs are grouped back into source articles. The offline builder downloads the source file when it is absent and ranks indexed chunks locally with BM25. Token counts estimate UTF-8 bytes divided by 4, rounded up per chunk. The optional live test uses OpenAI embeddings (text-embedding-3-small) with an API key over HTTPS.</p>
         </article>
         <article class="card">
           <h3 class="h3">Limitations</h3>
-          <p>String containment misses semantic equivalents, BM25 is lexical, and the optional live embedding run answers a different retrieval question. Results do not transfer blindly to another corpus.</p>
+          <p>This is one sample of Wikipedia questions. Valid answers outside the labeled spans get no credit. The benchmark measures retrieval. It does not test generated answers or other datasets.</p>
         </article>
         <article class="card">
           <h3 class="h3">Reproduce</h3>

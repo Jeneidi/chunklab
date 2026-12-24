@@ -9,6 +9,13 @@
         "retrieved_chunk": ".\n\nThe city has a proud history of theatre. Stephen Kemble of the famous Kemble family successfully managed the original Theatre Royal, Newcastle for fifteen years (1791\u20131806). He brought members of his famous acting family such as Sarah Siddons and John Kemble out of London to Newcastle. Stephen Kemble guided the theatre through many celebrated seasons. The original Theatre Royal in Newcastle was opened on 21 January 1788 and was located on Mosley Street. It was demolished to make way for Grey "
       },
       {
+        "question": "When did Tesla move to New York City?",
+        "gold_answer": "1884",
+        "gold_document": "Nikola_Tesla",
+        "retrieved_document": "Nikola_Tesla",
+        "retrieved_chunk": "e over the WNYC radio while violin pieces \"Ave Maria\" and \"Tamo daleko\" were played in the background. On 12 January, two thousand people attended a state funeral for Tesla at the Cathedral of Saint John the Divine. After the funeral, Tesla's body was taken to the Ferncliff Cemetery in Ardsley, New York, where it was later cremated. The following day, a second service was conducted by prominent priests in the Trinity Chapel (today's Serbian Orthodox Cathedral of Saint Sava) in New York City.\n\nIn"
+      },
+      {
         "question": "Intractable problems lacking polynomial time solutions necessarily negate the practical efficacy of what type of algorithm?",
         "gold_answer": "exponential-time algorithms",
         "gold_document": "Computational_complexity_theory",
@@ -21,13 +28,6 @@
         "gold_document": "Nikola_Tesla",
         "retrieved_document": "Nikola_Tesla",
         "retrieved_chunk": " setups to produce X-rays. Tesla held that, with his circuits, the \"instrument will ... enable one to generate Roentgen rays of much greater power than obtainable with ordinary apparatus.\"\n\nTesla noted the hazards of working with his circuit and single-node X-ray-producing devices. In his many notes on the early investigation of this phenomenon, he attributed the skin damage to various causes. He believed early on that damage to the skin was not caused by the Roentgen rays, but by the ozone gene"
-      },
-      {
-        "question": "What type of city has Warsaw been for as long as it's been a city?",
-        "gold_answer": "multi-cultural",
-        "gold_document": "Warsaw",
-        "retrieved_document": "Warsaw",
-        "retrieved_chunk": "concentration camps led to the uprising in the Warsaw ghetto in 1943 and to the major and devastating Warsaw Uprising between August and October 1944. Warsaw gained the title of the \"Phoenix City\" because it has survived many wars, conflicts and invasions throughout its long history. Most notably, the city required painstaking rebuilding after the extensive damage it suffered in World War II, which destroyed 85% of its buildings. On 9 November 1940, the city was awarded Poland's highest military"
       }
     ],
     "fixed-10": [
@@ -92,32 +92,32 @@
     ],
     "recursive": [
       {
-        "question": "What is one function that prime numbers have that 1 does not?",
-        "gold_answer": "the sum of divisors function",
-        "gold_document": "Prime_number",
-        "retrieved_document": "Prime_number",
-        "retrieved_chunk": "are \"wrapped around\" as soon as a multiple of 9 is passed. Primes are highlighted in red. The rows (=progressions) starting with a = 3, 6, or 9 contain at most one prime number. In all other rows (a = 1, 2, 4, 5, 7, and 8) there are infinitely many prime numbers. What is more, the primes are distributed equally among those rows in the long run\u2014the density of all primes congruent a modulo 9 is 1/6.\n\nThe zeta function is closely related to prime numbers. For example, the aforementioned fact that "
-      },
-      {
         "question": "What was produced at tesla's company? ",
         "gold_answer": "dynamo electric machine commutators",
         "gold_document": "Nikola_Tesla",
         "retrieved_document": "Nikola_Tesla",
-        "retrieved_chunk": "At the Columbian Exposition, under a banner announcing the \"Tesla Polyphase System\", Tesla demonstrated a series of electrical effects previously performed throughout America and Europe,:76 included using high-voltage, high-frequency alternating current to light a wireless gas-discharge lamp.:79 An observer noted:\n\nIn 1893 Richard Dean Adams, who headed up the Niagara Falls Cataract Construction Company sought Tesla's opinion on what system would be best to transmit power generated at the "
+        "retrieved_chunk": "In July 1888, Brown and Peck negotiated a licensing deal with George Westinghouse for Tesla's polyphase induction motor and transformer designs for $60,000 in cash and stock and a royalty of $2.50 per AC horsepower produced by each motor. Westinghouse also hired Tesla for one year for the large fee of $2,000 ($52,700 in today's dollars) per month to be a consultant at the Westinghouse Electric & Manufacturing Company's Pittsburgh labs.\n\n"
       },
       {
         "question": "When did Tesla move to New York City?",
         "gold_answer": "1884",
         "gold_document": "Nikola_Tesla",
         "retrieved_document": "Nikola_Tesla",
-        "retrieved_chunk": "the Ferncliff Cemetery in Ardsley, New York, where it was later cremated. The following day, a second service was conducted by prominent priests in the Trinity Chapel (today's Serbian Orthodox Cathedral of Saint Sava) in New York City.\n\nIn 1952, following pressure from Tesla's nephew, Sava Kosanovi\u0107, Tesla's entire estate was shipped to Belgrade in 80 trunks marked N.T. In 1957, Kosanovi\u0107's secretary Charlotte Muzar transported Tesla's ashes from the United States to Belgrade. The ashes are "
+        "retrieved_chunk": "On 10 January 1943, New York City mayor Fiorello La Guardia read a eulogy written by Slovene-American author Louis Adamic live over the WNYC radio while violin pieces \"Ave Maria\" and \"Tamo daleko\" were played in the background. On 12 January, two thousand people attended a state funeral for Tesla at the Cathedral of Saint John the Divine. After the funeral, Tesla's body was taken to the Ferncliff Cemetery in Ardsley, New York, where it was later cremated. "
       },
       {
         "question": "What did mlolongo system lead to?",
         "gold_answer": "agitation for constitutional reform",
         "gold_document": "Kenya",
         "retrieved_document": "Kenya",
-        "retrieved_chunk": "independent state. In this way, Kenya became an independent country under the Kenya Independence Act 1963 of the United Kingdom. Exactly 12 months later on 12 December 1964, Kenya became a republic under the name \"Republic of Kenya\".\n\nThe election held in 1988 saw the advent of the mlolongo (queuing) system, where voters were supposed to line up behind their favoured candidates instead of a secret ballot. This was seen as the climax of a very undemocratic regime and it led to widespread "
+        "retrieved_chunk": "In this way, Kenya became an independent country under the Kenya Independence Act 1963 of the United Kingdom. Exactly 12 months later on 12 December 1964, Kenya became a republic under the name \"Republic of Kenya\".\n\nThe election held in 1988 saw the advent of the mlolongo (queuing) system, where voters were supposed to line up behind their favoured candidates instead of a secret ballot. "
+      },
+      {
+        "question": "What do ctenophore use to capture their prey?",
+        "gold_answer": "colloblasts",
+        "gold_document": "Ctenophora",
+        "retrieved_document": "Ctenophora",
+        "retrieved_chunk": "Members of the genus Haeckelia prey on jellyfish and incorporate their prey's nematocysts (stinging cells) into their own tentacles instead of colloblasts. Ctenophores have been compared to spiders in their wide range of techniques from capturing prey \u2013 some hang motionless in the water using their tentacles as \"webs\", some are ambush predators like Salticid jumping spiders, and some dangle a sticky droplet at the end of a fine thread, as bolas spiders do. "
       }
     ],
     "sentence-window": [
@@ -127,6 +127,13 @@
         "gold_document": "Victoria_and_Albert_Museum",
         "retrieved_document": "Newcastle_upon_Tyne",
         "retrieved_chunk": " Newcastle's gay scene - 'The Pink Triangle' - is centred on the Times Square area near the Centre for Life and has a range of bars, caf\u00e9s and clubs.\n\nThe city has a proud history of theatre. Stephen Kemble of the famous Kemble family successfully managed the original Theatre Royal, Newcastle for fifteen years (1791\u20131806). He brought members of his famous acting family such as Sarah Siddons and John Kemble out of London to Newcastle. Stephen Kemble guided the theatre through many celebrated seasons."
+      },
+      {
+        "question": "When did Tesla move to New York City?",
+        "gold_answer": "1884",
+        "gold_document": "Nikola_Tesla",
+        "retrieved_document": "Nikola_Tesla",
+        "retrieved_chunk": "Nikola Tesla (Serbian Cyrillic: \u041d\u0438\u043a\u043e\u043b\u0430 \u0422\u0435\u0441\u043b\u0430; 10 July 1856 \u2013 7 January 1943) was a Serbian American inventor, electrical engineer, mechanical engineer, physicist, and futurist best known for his contributions to the design of the modern alternating current (AC) electricity supply system.\n\nTesla gained experience in telephony and electrical engineering before emigrating to the United States in 1884 to work for Thomas Edison in New York City. He soon struck out on his own with financial backers, setting up laboratories and companies to develop a range of electrical devices. His patented AC induction motor and transformer were licensed by George Westinghouse, who also hired Tesla for a short time as a consultant."
       },
       {
         "question": "Intractable problems lacking polynomial time solutions necessarily negate the practical efficacy of what type of algorithm?",
@@ -141,16 +148,16 @@
         "gold_document": "Nikola_Tesla",
         "retrieved_document": "Nikola_Tesla",
         "retrieved_chunk": " Houston Street, in New York. He lit electric lamps wirelessly at both locations, demonstrating the potential of wireless power transmission. In the same year, he patented the Tesla coil.\n\nTesla served as a vice president of the American Institute of Electrical Engineers, the forerunner (along with the Institute of Radio Engineers) of the modern-day IEEE, from 1892 to 1894.\n\nStarting in 1894, Tesla began investigating what he referred to as radiant energy of \"invisible\" kinds after he had noticed damaged film in his laboratory in previous experiments (later identified as \"Roentgen rays\" or \"X-Rays\")."
-      },
-      {
-        "question": "When did the black death technically subside?",
-        "gold_answer": "By the end of 1350",
-        "gold_document": "Black_Death",
-        "retrieved_document": "Black_Death",
-        "retrieved_chunk": " The plague killed two-thirds of the inhabitants of Helsinki, and claimed a third of Stockholm's population. Europe's last major epidemic occurred in 1720 in Marseille.\n\nThe Black Death ravaged much of the Islamic world. Plague was present in at least one location in the Islamic world virtually every year between 1500 and 1850. Plague repeatedly struck the cities of North Africa."
       }
     ],
     "parent-document": [
+      {
+        "question": "When did Tesla move to New York City?",
+        "gold_answer": "1884",
+        "gold_document": "Nikola_Tesla",
+        "retrieved_document": "Nikola_Tesla",
+        "retrieved_chunk": "k E. Campbell Funeral Home at Madison Ave. and 81st St. A long-time friend and supporter of Tesla, Hugo Gernsback, commissioned a sculptor to create a death mask, now displayed in the Nikola Tesla Museum.\n\nTwo days later, the FBI ordered the Alien Property Custodian to seize Tesla's belongings, even though Tesla was an American citizen. Tesla's entire estate from the Hotel New Yorker and other New York City hotels was transported to the Manhattan Storage and Warehouse Company under the Office of Alien Property (OAP) seal. John G. Trump, a professor at M.I.T. and a well-known electrical engineer serving as a technical aide to the National Defense Research Committee, was called in to analyze the Tesla items in OAP custody. After a three-day investigation, Trump's report concluded that there was nothing which would constitute a hazard in unfriendly hands, stating:\n\nOn 10 January 1943, New York City mayor Fiorello La Guardia read a eulogy written by Slovene-American author Louis Adamic liv"
+      },
       {
         "question": "what did tesla attribute skin damage to?",
         "gold_answer": "damage to the skin was not caused by the Roentgen rays, but by the ozone generated in contact with the skin",
@@ -159,34 +166,41 @@
         "retrieved_chunk": "king screw on the camera lens.:134\n\nIn March 1896, after hearing of Wilhelm R\u00f6ntgen's discovery of X-ray and X-ray imaging (radiography), Tesla proceeded to do his own experiments in X-ray imaging, developing a high energy single terminal vacuum tube of his own design that had no target electrode and that worked from the output of the Tesla Coil (the modern term for the phenomenon produced by this device is bremsstrahlung or braking radiation). In his research, Tesla devised several experimental setups to produce X-rays. Tesla held that, with his circuits, the \"instrument will ... enable one to generate Roentgen rays of much greater power than obtainable with ordinary apparatus.\"\n\nTesla noted the hazards of working with his circuit and single-node X-ray-producing devices. In his many notes on the early investigation of this phenomenon, he attributed the skin damage to various causes. He believed early on that damage to the skin was not caused by the Roentgen rays, but by the ozone gene"
       },
       {
+        "question": "What famous Indian's actions were considered civil disobedience?",
+        "gold_answer": "Gandhi",
+        "gold_document": "Civil_disobedience",
+        "retrieved_document": "Civil_disobedience",
+        "retrieved_chunk": "tive insistence on a guilty plea should be eliminated.\"\n\nSometimes the prosecution proposes a plea bargain to civil disobedients, as in the case of the Camden 28, in which the defendants were offered an opportunity to plead guilty to one misdemeanor count and receive no jail time. In some mass arrest situations, the activists decide to use solidarity tactics to secure the same plea bargain for everyone. But some activists have opted to enter a blind plea, pleading guilty without any plea agreement in place. Mohandas Gandhi pleaded guilty and told the court, \"I am here to . . . submit cheerfully to the highest penalty that can be inflicted upon me for what in law is a deliberate crime and what appears to me to be the highest duty of a citizen.\"\n\nSome civil disobedience defendants choose to make a defiant speech, or a speech explaining their actions, in allocution. In U.S. v. Burgos-Andujar, a defendant who was involved in a movement to stop military exercises by trespassing on U.S. Navy"
+      },
+      {
         "question": "What type of city has Warsaw been for as long as it's been a city?",
         "gold_answer": "multi-cultural",
         "gold_document": "Warsaw",
         "retrieved_document": "Warsaw",
         "retrieved_chunk": "mestic and international companies. In 2006, 304,016 companies were registered in the city. Warsaw's ever-growing business community has been noticed globally, regionally, and nationally. MasterCard Emerging Market Index has noted Warsaw's economic strength and commercial center. Moreover, Warsaw was ranked as the 7th greatest emerging market. Foreign investors' financial participation in the city's development was estimated in 2002 at over 650 million euro. Warsaw produces 12% of Poland's national income, which in 2008 was 305.1% of the Polish average, per capita (or 160% of the European Union average). The GDP per capita in Warsaw amounted to PLN 94 000 in 2008 (c. EUR 23 800, USD 33 000). Total nominal GDP of the city in 2010 amounted to 191.766 billion PLN, 111696 PLN per capita, which was 301,1 % of Polish average. Warsaw leads the region of East-Central Europe in foreign investment and in 2006, GDP growth met expectations with a level of 6.1%. It also has one of the fastest growi"
-      },
-      {
-        "question": "How long are students required to learn Welsh?",
-        "gold_answer": "until the age of 16",
-        "gold_document": "Teacher",
-        "retrieved_document": "Teacher",
-        "retrieved_chunk": " had enthusiastic teachers tend to rate them higher than teachers who didn't show much enthusiasm for the course materials.\n\nTeachers that exhibit enthusiasm can lead to students who are more likely to be engaged, interested, energetic, and curious about learning the subject matter. Recent research has found a correlation between teacher enthusiasm and students' intrinsic motivation to learn and vitality in the classroom. Controlled, experimental studies exploring intrinsic motivation of college students has shown that nonverbal expressions of enthusiasm, such as demonstrative gesturing, dramatic movements which are varied, and emotional facial expressions, result in college students reporting higher levels of intrinsic motivation to learn. Students who experienced a very enthusiastic teacher were more likely to read lecture material outside of the classroom.\n\nThere are various mechanisms by which teacher enthusiasm may facilitate higher levels of intrinsic motivation. Teacher enthusia"
-      },
-      {
-        "question": "In what year did Tesla die? ",
-        "gold_answer": "1943",
-        "gold_document": "Nikola_Tesla",
-        "retrieved_document": "Nikola_Tesla",
-        "retrieved_chunk": "hinking. He typically did not make drawings by hand but worked from memory. Beginning in his childhood, Tesla had frequent flashbacks to events that had happened previously in his life.:33\n\nDuring his second year of study at Graz, Tesla developed a passion for (and became very proficient at) billiards, chess and card-playing, sometimes spending more than 48 hours in a stretch at a gaming table.:43, 301 On one occasion at his laboratory, Tesla worked for a period of 84 hours without sleep or rest.:208 Kenneth Swezey, a journalist whom Tesla had befriended, confirmed that Tesla rarely slept. Swezey recalled one morning when Tesla called him at 3 a.m.: \"I was sleeping in my room like one dead ... Suddenly, the telephone ring awakened me ... [Tesla] spoke animatedly, with pauses, [as he] ... work[ed] out a problem, comparing one theory to another, commenting; and when he felt he had arrived at the solution, he suddenly closed the telephone.\"\n\nTesla never married; he said his chastity was v"
       }
     ],
     "semantic": [
       {
+        "question": "What was produced at tesla's company? ",
+        "gold_answer": "dynamo electric machine commutators",
+        "gold_document": "Nikola_Tesla",
+        "retrieved_document": "Nikola_Tesla",
+        "retrieved_chunk": "oted:\n\nIn 1893 Richard Dean Adams, who headed up the Niagara Falls Cataract Construction Company sought Tesla's opinion on what system would be best to transmit power generated at the falls."
+      },
+      {
+        "question": "What did mlolongo system lead to?",
+        "gold_answer": "agitation for constitutional reform",
+        "gold_document": "Kenya",
+        "retrieved_document": "Doctor_Who",
+        "retrieved_chunk": " Although the film was successful in the UK (with 9.1 million viewers), it was less so in the United States and did not lead to a series."
+      },
+      {
         "question": "Who is the gallery of Indian art named after?",
         "gold_answer": "Jawaharlal Nehru",
         "gold_document": "Victoria_and_Albert_Museum",
-        "retrieved_document": "Victoria_and_Albert_Museum",
-        "retrieved_chunk": " Indian art, opened in 1991, contains art from about 500 BC to the 19th century."
+        "retrieved_document": "Warsaw",
+        "retrieved_chunk": " Zach\u0119ta National Gallery of Art, the oldest exhibition site in Warsaw, with a tradition stretching back to the mid-19th century organises exhibitions of modern art by Polish and international artists and promotes art in many other ways. Since 2011 Warsaw Gallery Weekend is held on last weekend of September."
       },
       {
         "question": "Intractable problems lacking polynomial time solutions necessarily negate the practical efficacy of what type of algorithm?",
@@ -194,20 +208,6 @@
         "gold_document": "Computational_complexity_theory",
         "retrieved_document": "Computational_complexity_theory",
         "retrieved_chunk": "\n\nProblems that can be solved in theory (e.g., given large but finite time), but which in practice take too long for their solutions to be useful, are known as intractable problems. In complexity theory, problems that lack polynomial-time solutions are considered to be intractable for more than the smallest inputs. In fact, the Cobham\u2013Edmonds thesis states that only those problems that can be solved in polynomial time can be feasibly computed on some computational device. Problems that are known"
-      },
-      {
-        "question": "Who may have been called upon to fund the festival associated with the Super Bowl in Santa Clara?",
-        "gold_answer": "city council",
-        "gold_document": "Super_Bowl_50",
-        "retrieved_document": "Super_Bowl_50",
-        "retrieved_chunk": " The game was played on February 7, 2016, at Levi's Stadium in the San Francisco Bay Area at Santa Clara, California. As this was the 50th Super Bowl, the league emphasized the \"golden anniversary\" with various gold-themed initiatives, as well as temporarily suspending the tradition of naming each Super Bowl game with Roman numerals (under which the game would have been known as \"Super Bowl L\"), so that the logo could prominently feature the Arabic numerals 50.\n\nThe Panthers finished the regular"
-      },
-      {
-        "question": "what did tesla attribute skin damage to?",
-        "gold_answer": "damage to the skin was not caused by the Roentgen rays, but by the ozone generated in contact with the skin",
-        "gold_document": "Nikola_Tesla",
-        "retrieved_document": "Nikola_Tesla",
-        "retrieved_chunk": " In his research, Tesla devised several experimental setups to produce X-rays. Tesla held that, with his circuits, the \"instrument will ... enable one to generate Roentgen rays of much greater power than obtainable with ordinary apparatus.\"\n\nTesla noted the hazards of working with his circuit and single-node X-ray-producing devices. In his many notes on the early investigation of this phenomenon, he attributed the skin damage to various causes. He believed early on that damage to the skin was no"
       }
     ],
     "fixed-1000": [
@@ -217,6 +217,13 @@
         "gold_document": "Nikola_Tesla",
         "retrieved_document": "Nikola_Tesla",
         "retrieved_chunk": "king screw on the camera lens.:134\n\nIn March 1896, after hearing of Wilhelm R\u00f6ntgen's discovery of X-ray and X-ray imaging (radiography), Tesla proceeded to do his own experiments in X-ray imaging, developing a high energy single terminal vacuum tube of his own design that had no target electrode and that worked from the output of the Tesla Coil (the modern term for the phenomenon produced by this device is bremsstrahlung or braking radiation). In his research, Tesla devised several experimental setups to produce X-rays. Tesla held that, with his circuits, the \"instrument will ... enable one to generate Roentgen rays of much greater power than obtainable with ordinary apparatus.\"\n\nTesla noted the hazards of working with his circuit and single-node X-ray-producing devices. In his many notes on the early investigation of this phenomenon, he attributed the skin damage to various causes. He believed early on that damage to the skin was not caused by the Roentgen rays, but by the ozone gene"
+      },
+      {
+        "question": "What famous Indian's actions were considered civil disobedience?",
+        "gold_answer": "Gandhi",
+        "gold_document": "Civil_disobedience",
+        "retrieved_document": "Civil_disobedience",
+        "retrieved_chunk": "tive insistence on a guilty plea should be eliminated.\"\n\nSometimes the prosecution proposes a plea bargain to civil disobedients, as in the case of the Camden 28, in which the defendants were offered an opportunity to plead guilty to one misdemeanor count and receive no jail time. In some mass arrest situations, the activists decide to use solidarity tactics to secure the same plea bargain for everyone. But some activists have opted to enter a blind plea, pleading guilty without any plea agreement in place. Mohandas Gandhi pleaded guilty and told the court, \"I am here to . . . submit cheerfully to the highest penalty that can be inflicted upon me for what in law is a deliberate crime and what appears to me to be the highest duty of a citizen.\"\n\nSome civil disobedience defendants choose to make a defiant speech, or a speech explaining their actions, in allocution. In U.S. v. Burgos-Andujar, a defendant who was involved in a movement to stop military exercises by trespassing on U.S. Navy"
       },
       {
         "question": "What type of city has Warsaw been for as long as it's been a city?",
@@ -231,13 +238,6 @@
         "gold_document": "Nikola_Tesla",
         "retrieved_document": "Nikola_Tesla",
         "retrieved_chunk": "ays or holidays excepted. He was \"mortified when [his] father made light of [those] hard won honors.\" After his father's death in 1879, Tesla found a package of letters from his professors to his father, warning that unless he were removed from the school, Tesla would be killed through overwork. During his second year, Tesla came into conflict with Professor Poeschl over the Gramme dynamo, when Tesla suggested that commutators weren't necessary. At the end of his second year, Tesla lost his scholarship and became addicted to gambling. During his third year, Tesla gambled away his allowance and his tuition money, later gambling back his initial losses and returning the balance to his family. Tesla said that he \"conquered [his] passion then and there,\" but later he was known to play billiards in the US. When exam time came, Tesla was unprepared and asked for an extension to study, but was denied. He never graduated from the university and did not receive grades for the last semester.\n\nIn"
-      },
-      {
-        "question": "When did the black death technically subside?",
-        "gold_answer": "By the end of 1350",
-        "gold_document": "Black_Death",
-        "retrieved_document": "Black_Death",
-        "retrieved_chunk": "The Black Death is thought to have originated in the arid plains of Central Asia, where it then travelled along the Silk Road, reaching Crimea by 1343. From there, it was most likely carried by Oriental rat fleas living on the black rats that were regular passengers on merchant ships. Spreading throughout the Mediterranean and Europe, the Black Death is estimated to have killed 30\u201360% of Europe's total population. In total, the plague reduced the world population from an estimated 450 million down to 350\u2013375 million in the 14th century. The world population as a whole did not recover to pre-plague levels until the 17th century. The plague recurred occasionally in Europe until the 19th century.\n\nThe plague disease, caused by Yersinia pestis, is enzootic (commonly present) in populations of fleas carried by ground rodents, including marmots, in various areas including Central Asia, Kurdistan, Western Asia, Northern India and Uganda. Nestorian graves dating to 1338\u201339 near Lake Issyk Kul "
       }
     ]
   },
@@ -507,80 +507,92 @@
         "recursive": [
           {
             "start": 0,
-            "end": 497,
+            "end": 493,
             "index_start": 0,
-            "index_end": 497
+            "index_end": 493
           },
           {
-            "start": 497,
-            "end": 997,
-            "index_start": 497,
-            "index_end": 997
+            "start": 493,
+            "end": 858,
+            "index_start": 493,
+            "index_end": 858
           },
           {
-            "start": 997,
-            "end": 1494,
-            "index_start": 997,
-            "index_end": 1494
+            "start": 858,
+            "end": 1258,
+            "index_start": 858,
+            "index_end": 1258
           },
           {
-            "start": 1494,
-            "end": 1992,
-            "index_start": 1494,
-            "index_end": 1992
+            "start": 1258,
+            "end": 1583,
+            "index_start": 1258,
+            "index_end": 1583
           },
           {
-            "start": 1992,
-            "end": 2490,
-            "index_start": 1992,
-            "index_end": 2490
+            "start": 1583,
+            "end": 1985,
+            "index_start": 1583,
+            "index_end": 1985
           },
           {
-            "start": 2490,
-            "end": 2989,
-            "index_start": 2490,
-            "index_end": 2989
+            "start": 1985,
+            "end": 2337,
+            "index_start": 1985,
+            "index_end": 2337
           },
           {
-            "start": 2989,
-            "end": 3489,
-            "index_start": 2989,
-            "index_end": 3489
+            "start": 2337,
+            "end": 2776,
+            "index_start": 2337,
+            "index_end": 2776
           },
           {
-            "start": 3489,
-            "end": 3988,
-            "index_start": 3489,
-            "index_end": 3988
+            "start": 2776,
+            "end": 3181,
+            "index_start": 2776,
+            "index_end": 3181
           },
           {
-            "start": 3988,
-            "end": 4487,
-            "index_start": 3988,
-            "index_end": 4487
+            "start": 3181,
+            "end": 3578,
+            "index_start": 3181,
+            "index_end": 3578
           },
           {
-            "start": 4487,
-            "end": 4986,
-            "index_start": 4487,
-            "index_end": 4986
+            "start": 3578,
+            "end": 3939,
+            "index_start": 3578,
+            "index_end": 3939
           },
           {
-            "start": 4986,
-            "end": 5481,
-            "index_start": 4986,
-            "index_end": 5481
+            "start": 3939,
+            "end": 4385,
+            "index_start": 3939,
+            "index_end": 4385
           },
           {
-            "start": 5481,
-            "end": 5974,
-            "index_start": 5481,
-            "index_end": 5974
+            "start": 4385,
+            "end": 4761,
+            "index_start": 4385,
+            "index_end": 4761
           },
           {
-            "start": 5974,
+            "start": 4761,
+            "end": 5134,
+            "index_start": 4761,
+            "index_end": 5134
+          },
+          {
+            "start": 5134,
+            "end": 5618,
+            "index_start": 5134,
+            "index_end": 5618
+          },
+          {
+            "start": 5618,
             "end": 6000,
-            "index_start": 5974,
+            "index_start": 5618,
             "index_end": 6000
           }
         ],
@@ -834,7 +846,7 @@
           {
             "start": 5617,
             "end": 6000,
-            "index_start": 5864,
+            "index_start": 5785,
             "index_end": 5995
           },
           {
@@ -1453,80 +1465,86 @@
         "recursive": [
           {
             "start": 0,
-            "end": 499,
+            "end": 389,
             "index_start": 0,
-            "index_end": 499
+            "index_end": 389
           },
           {
-            "start": 499,
-            "end": 997,
-            "index_start": 499,
-            "index_end": 997
+            "start": 389,
+            "end": 850,
+            "index_start": 389,
+            "index_end": 850
           },
           {
-            "start": 997,
-            "end": 1496,
-            "index_start": 997,
-            "index_end": 1496
+            "start": 850,
+            "end": 1323,
+            "index_start": 850,
+            "index_end": 1323
           },
           {
-            "start": 1496,
-            "end": 1994,
-            "index_start": 1496,
-            "index_end": 1994
+            "start": 1323,
+            "end": 1812,
+            "index_start": 1323,
+            "index_end": 1812
           },
           {
-            "start": 1994,
-            "end": 2492,
-            "index_start": 1994,
-            "index_end": 2492
+            "start": 1812,
+            "end": 2249,
+            "index_start": 1812,
+            "index_end": 2249
           },
           {
-            "start": 2492,
-            "end": 2991,
-            "index_start": 2492,
-            "index_end": 2991
+            "start": 2249,
+            "end": 2709,
+            "index_start": 2249,
+            "index_end": 2709
           },
           {
-            "start": 2991,
-            "end": 3478,
-            "index_start": 2991,
-            "index_end": 3478
+            "start": 2709,
+            "end": 3128,
+            "index_start": 2709,
+            "index_end": 3128
           },
           {
-            "start": 3478,
-            "end": 3968,
-            "index_start": 3478,
-            "index_end": 3968
+            "start": 3128,
+            "end": 3597,
+            "index_start": 3128,
+            "index_end": 3597
           },
           {
-            "start": 3968,
-            "end": 4461,
-            "index_start": 3968,
-            "index_end": 4461
+            "start": 3597,
+            "end": 4074,
+            "index_start": 3597,
+            "index_end": 4074
           },
           {
-            "start": 4461,
-            "end": 4956,
-            "index_start": 4461,
-            "index_end": 4956
+            "start": 4074,
+            "end": 4418,
+            "index_start": 4074,
+            "index_end": 4418
           },
           {
-            "start": 4956,
-            "end": 5453,
-            "index_start": 4956,
-            "index_end": 5453
+            "start": 4418,
+            "end": 4866,
+            "index_start": 4418,
+            "index_end": 4866
           },
           {
-            "start": 5453,
-            "end": 5948,
-            "index_start": 5453,
-            "index_end": 5948
+            "start": 4866,
+            "end": 5338,
+            "index_start": 4866,
+            "index_end": 5338
           },
           {
-            "start": 5948,
+            "start": 5338,
+            "end": 5786,
+            "index_start": 5338,
+            "index_end": 5786
+          },
+          {
+            "start": 5786,
             "end": 6000,
-            "index_start": 5948,
+            "index_start": 5786,
             "index_end": 6000
           }
         ],
@@ -1570,7 +1588,7 @@
           {
             "start": 544,
             "end": 1555,
-            "index_start": 1022,
+            "index_start": 900,
             "index_end": 1226
           },
           {
@@ -1580,7 +1598,7 @@
             "index_end": 1322
           },
           {
-            "start": 1022,
+            "start": 900,
             "end": 2122,
             "index_start": 1322,
             "index_end": 1555
@@ -1750,7 +1768,7 @@
           {
             "start": 5337,
             "end": 6000,
-            "index_start": 5763,
+            "index_start": 5701,
             "index_end": 5992
           },
           {
@@ -1999,14 +2017,20 @@
           },
           {
             "start": 3954,
-            "end": 4454,
+            "end": 4073,
             "index_start": 3954,
-            "index_end": 4454
+            "index_end": 4073
           },
           {
-            "start": 4454,
+            "start": 4073,
+            "end": 4573,
+            "index_start": 4073,
+            "index_end": 4573
+          },
+          {
+            "start": 4573,
             "end": 4675,
-            "index_start": 4454,
+            "index_start": 4573,
             "index_end": 4675
           },
           {
@@ -2029,14 +2053,20 @@
           },
           {
             "start": 5337,
-            "end": 5701,
+            "end": 5837,
             "index_start": 5337,
-            "index_end": 5701
+            "index_end": 5837
           },
           {
-            "start": 5701,
+            "start": 5837,
+            "end": 5992,
+            "index_start": 5837,
+            "index_end": 5992
+          },
+          {
+            "start": 5992,
             "end": 6000,
-            "index_start": 5701,
+            "index_start": 5992,
             "index_end": 6000
           }
         ],

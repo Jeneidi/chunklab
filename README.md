@@ -1,38 +1,44 @@
 # ChunkLab
 
-Chunk boundaries are a retrieval decision, so benchmark them.
+Where should you split a document for keyword search? ChunkLab compares eight methods and checks whether BM25 returns the passage containing each answer.
+With 5,000 characters per question, **paragraph-first splitting found 733 of 800 answers**. Fixed 500-character blocks with 25% overlap came second with **720**.
+This measures retrieval on one SQuAD sample. It does not test whether a model can answer the questions.
 
-**Across 800 SQuAD questions, Fixed 1000 retrieves an answer by rank 10 for 93.125% of queries while semantic (TF-IDF proxy) reaches 87.25%, a measured spread of 5.875 percentage points.**
+## Results
 
-![Best Recall at 10](https://img.shields.io/badge/best%20R%4010-93.125%25-brightgreen)
-![Recall spread](https://img.shields.io/badge/R%4010%20spread-5.875%20points-blue)
-![Sample](https://img.shields.io/badge/sample-800%20questions-informational)
-![Retriever](https://img.shields.io/badge/BM25-k1%3D1.2%20%7C%20b%3D0.75-8A2BE2)
+Each method searched the same 40 Wikipedia articles. The first score counts questions where the returned text included a complete annotated answer at its original position. The other scores use whole chunks at fixed ranks, so the amount of text varies.
 
-## The problem
+| Strategy | Hits in 5,000 chars | R@1 | R@3 | R@5 | R@10 | MRR@10 | nDCG@10 | Est. tokens at 10 | Est. tokens to >90% |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Fixed 500 | 688 | 0.62 | 0.77125 | 0.81 | 0.86 | 0.7048 | 0.7354 | 1249 | n/a |
+| Fixed 500 + 10% | 711 | 0.62875 | 0.7925 | 0.84625 | 0.88875 | 0.7193 | 0.7441 | 1250 | n/a |
+| Fixed 500 + 25% | 720 | 0.66625 | 0.8175 | 0.85 | 0.9 | 0.749 | 0.7533 | 1250 | n/a |
+| Recursive | 733 | 0.68 | 0.8175 | 0.85875 | 0.905 | 0.7581 | 0.7858 | 1018 | 1018 |
+| Sentence window | 705 | 0.7 | 0.8225 | 0.865 | 0.90375 | 0.7696 | 0.352 | 1881 | 1881 |
+| Parent document | 665 | 0.64375 | 0.79625 | 0.83125 | 0.885 | 0.7258 | 0.7615 | 2496 | n/a |
+| Semantic (TF-IDF proxy) | 689 | 0.61 | 0.74625 | 0.8 | 0.84125 | 0.6891 | 0.7167 | 894 | n/a |
+| Fixed 1000 | 694 | 0.69 | 0.82875 | 0.8675 | 0.91 | 0.7685 | 0.7999 | 2495 | 2495 |
 
-Chunk size, overlap, and returned context are often copied from framework defaults. Those boundaries change which terms occur together, how term frequency is normalized, and how much context retrieval returns. ChunkLab holds the corpus, questions, retriever, and metrics constant so the chunking strategy is the variable.
+**Why the limit matters.** At ten chunks, Fixed 1000 led with 91% versus 84.125% for the TF-IDF splitter. It returned about 2,495 estimated tokens per question versus 894. With the same 5,000 characters, the two found 694 and 689 answers respectively. The recursive splitter led under that limit.
 
-BM25 is deliberate here, not a fallback presented as embedding retrieval. Chunk boundaries change what each indexed document unit contains, so they change lexical retrieval scores too. The committed benchmark therefore runs locally with no key and no paid service.
+The table rounds MRR and nDCG to four decimal places and token estimates to whole numbers. [Full results](data/results.json) include the unrounded scores. Token estimates use `ceil(UTF-8 bytes / 4)` per chunk. Equal character counts do not guarantee equal token counts.
 
 ## How it works
 
-Seed `20260729` selects 40 source articles and 800 questions from the [SQuAD v1.1 development set](https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v1.1.json). Each strategy indexes its own chunks. A returned context is relevant when it contains any case-insensitive, whitespace-normalized gold answer string.
-
-The 8 strategies are:
+Seed `20260729` selects 40 articles and 800 questions from the [SQuAD v1.1 development set](https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v1.1.json). The builder joins paragraphs with two newlines and checks the annotated offsets against the source text. It indexes only article text. BM25 ranks chunks using only the question.
 
 1. Fixed 500 characters, no overlap.
 2. Fixed 500 characters, 50-character overlap.
 3. Fixed 500 characters, 125-character overlap.
-4. Recursive 500-character split at paragraph, sentence, whitespace, then hard-cut boundaries.
-5. Sentence window: index 1 sentence and return it with 2 neighbors on each side.
-6. Parent document: index 250-character children and return their 1,000-character parents.
-7. Semantic (TF-IDF proxy): split at the 80th percentile of adjacent-sentence TF-IDF cosine distance, with a 500-character ceiling.
+4. Recursive (paragraph-first) searches the second half of each 500-character block for a paragraph break, then a sentence break, then a space or newline. Otherwise it cuts at 500.
+5. Sentence window indexes one sentence and returns up to two neighbors on each side.
+6. Parent document indexes 250-character blocks and returns their 1,000-character parents.
+7. Semantic (TF-IDF proxy) splits at the 80th percentile of adjacent-sentence TF-IDF cosine distance, with a 500-character ceiling.
 8. Fixed 1,000 characters, no overlap.
 
-## Method
+## Scoring
 
-The retriever is standard Okapi BM25 with `k1=1.2` and `b=0.75`. Text is lowercased and split on non-alphanumeric characters with no stemming. Scores use:
+The builder scores each distinct query term once. It lowercases alphanumeric terms without stemming and uses BM25 with `k1=1.2` and `b=0.75`. It drops zero scores and breaks ties by index order.
 
 ```text
 IDF(t) = log(1 + (N - df(t) + 0.5) / (df(t) + 0.5))
@@ -40,66 +46,44 @@ score(q, d) = sum IDF(t) * tf(t,d) * (k1 + 1)
                    / (tf(t,d) + k1 * (1 - b + b * |d| / avgdl))
 ```
 
-Strategy 7 computes raw term-frequency vectors with smoothed inverse document frequency, then cosine similarity between adjacent sentences. It is labeled `semantic (TF-IDF proxy)` everywhere. The browser-only BYOK mode keeps the embedding-based semantic variant and labels it `Semantic (embeddings)`.
+TF-IDF uses raw term counts and smoothed inverse document frequency within each article. A large change in vocabulary can signal a topic boundary. The sentence rule can split abbreviations. No embeddings are used in this run.
 
-Recall@k is the fraction of questions with at least 1 relevant context by rank k. MRR@10 uses the reciprocal rank of the first hit. nDCG@10 is rank-aware and credits every relevant returned context. Context cost is the average sum of returned context tokens at the first measured k where aggregate recall is greater than 90%.
-
-Research verification fixed two details in the implementation. [Lucene's BM25 documentation](https://lucene.apache.org/core/8_1_1/core/org/apache/lucene/search/similarities/BM25Similarity.html) specifies the positive IDF form and the `k1=1.2`, `b=0.75` defaults used here. [scikit-learn's TF-IDF documentation](https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html) documents raw term frequency, smoothed IDF, and L2 cosine behavior. ChunkLab mirrors those choices in standard-library code instead of adding either dependency.
-
-## Results
-
-These are the exact values in [`data/results.json`](data/results.json). `n/a` means Recall@k never exceeded 0.9 at a measured rank. `tiktoken` was not installed for this run, so every token number below is an estimate using `ceil(UTF-8 bytes / 4)`. Retrieval metrics are measured, not estimated.
-
-| Strategy | R@1 | R@3 | R@5 | R@10 | MRR@10 | nDCG@10 | Estimated mean chunk tokens | Estimated context tokens to >90% |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Fixed 500 | 0.64875 | 0.79875 | 0.83625 | 0.885 | 0.7325897817460317 | 0.5493573843047335 | 124.21954067730634 | n/a |
-| Fixed 500 + 10% | 0.6625 | 0.8125 | 0.8675 | 0.90625 | 0.7471731150793651 | 0.5519227706098686 | 124.36328536328536 | 1250.3125 |
-| Fixed 500 + 25% | 0.695 | 0.83 | 0.8675 | 0.9175 | 0.7722480158730158 | 0.566983037019141 | 124.49047200234536 | 1249.8325 |
-| Recursive | 0.65 | 0.7925 | 0.84625 | 0.89375 | 0.734109126984127 | 0.5494843416484678 | 123.86826811313445 | n/a |
-| Sentence window | 0.6875 | 0.8125 | 0.8575 | 0.8925 | 0.7593993055555555 | 0.32271907302533165 | 185.14106657207049 | n/a |
-| Parent document | 0.665 | 0.82 | 0.865 | 0.91125 | 0.7493234126984127 | 0.5799763650526358 | 248.73724340175954 | 2496.41625 |
-| Semantic (TF-IDF proxy) | 0.645 | 0.78125 | 0.83 | 0.8725 | 0.7216671626984127 | 0.5332221405513783 | 67.130480385987 | n/a |
-| Fixed 1000 | 0.715 | 0.85125 | 0.8925 | 0.93125 | 0.7921309523809523 | 0.6154857868407483 | 246.55564142194746 | 2495.0825 |
-
-Fixed 1000 is the recorded winner because it has the highest nDCG@10. The highlighted site row uses context cost only as a tie-breaker.
+- **Hits in 5,000 characters** determine the highlighted row. Read chunks in rank order, counting overlap again. Clip the last chunk to fit. One chunk must contain an entire annotated span. Identical passages at the same offsets count once. Higher nDCG@10 breaks ties.
+- **R@k** is the share of questions with a hit in the first k whole chunks. **MRR@10** averages the reciprocal rank of the first hit, with zero for misses.
+- **nDCG@10** rewards early hits relative to an ideal ranking of distinct relevant passages. Overlapping windows can create several relevant passages for one answer, so the ideal ranking varies by method.
+- **Tokens to >90%** averages the total tokens returned at the first tested rank (1, 3, 5 or 10) where the hit rate exceeds 90%. A method that never clears it gets `n/a`.
 
 ## Reproduce
 
-No API key is read or required:
+Run the checks locally with Python 3.10+ and Node.js 20+. They need no dataset download, packages or API key.
+
+```bash
+python3 -B scripts/build_benchmark.py --selftest
+node app.js --selftest
+python3 -B -m unittest discover -s tests
+node --test tests/live.test.js
+```
+
+To rebuild and view the site, run the following commands and open http://localhost:8000.
 
 ```bash
 python3 scripts/build_benchmark.py
-python3 scripts/build_benchmark.py --selftest
-node app.js --selftest
 python3 -m http.server 8000
 ```
 
-The builder downloads SQuAD to the gitignored `data/squad-dev-v1.1.json` cache when it is absent. Install the optional tokenizer before rebuilding if exact OpenAI tokenizer counts are needed:
+The builder downloads SQuAD into the ignored `data/squad-dev-v1.1.json` cache if absent. It uses the optional tokenizer in `requirements.txt` when installed. Leave it uninstalled to reproduce these estimates.
 
-```bash
-python3 -m pip install -r requirements.txt
-```
+[Raw rankings](data/rankings.json) store question IDs, answer spans and the returned chunks for each method. Each chunk row holds the zero-based article index, start, exclusive end and token count. Each entry in `orders` lists chunk indices for the corresponding question, through both rank ten and the character limit. [Metadata](data/meta.json) records the settings. [Examples](data/examples.json) include top-five misses and boundaries computed on excerpts.
 
-The committed outputs are:
+## Optional live search
 
-- `data/results.json`: metrics for every strategy.
-- `data/examples.json`: real misses and real article excerpts with chunk boundaries.
-- `data/meta.json`: source, retriever, BM25 parameters, token-count method, seed, counts, and run date.
+The browser sends your document chunks and questions to OpenAI for embeddings. Charges may apply. It keeps the key in tab session storage when available. Use Forget key to clear it.
 
-## Optional BYOK live mode
+Live search ranks by embedding similarity and checks normalized answer strings in a single document. Common strings can match unrelated passages. Short documents can fit entirely in ten results. Live scores have no shared character limit and are separate from the BM25 comparison.
 
-The static site has no backend. Live mode sends embedding inputs only to the hardcoded OpenAI HTTPS endpoint and runs the same chunkers and metric formulas in the browser. The key stays in `sessionStorage` for the current tab and the visible Forget Key control removes it.
+## Limits
 
-The live embedding results answer a different retrieval question from the committed BM25 results. They are labeled separately and should not be compared as if only chunking changed.
-
-## Limitations
-
-- Gold-answer string containment is reproducible but misses semantic equivalents and can over-credit a common string.
-- SQuAD is English Wikipedia factoid QA. The winner may not transfer to legal text, code, tables, conversations, or multi-hop questions.
-- BM25 measures lexical retrieval. Embedding retrievers may react differently to the same boundaries.
-- Semantic (TF-IDF proxy) is an honest lexical breakpoint signal, not the embedding-based semantic chunker.
-- The committed token counts are estimates, not tokenizer measurements.
-- No reranker, query rewriting, hybrid retrieval, generation step, or downstream answer-quality evaluation is included.
+This is one deterministic sample of English Wikipedia questions. The check can miss valid passages outside the annotations. It does not measure answer generation, other datasets or variation across samples. The offline tests simulate embedding responses.
 
 ## License
 

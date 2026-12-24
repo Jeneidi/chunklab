@@ -22,6 +22,7 @@ SEED = 20260729
 ARTICLE_COUNT = 40
 QUESTION_COUNT = 800
 KS = (1, 3, 5, 10)
+CHAR_BUDGET = 5000
 BM25_K1 = 1.2
 BM25_B = 0.75
 
@@ -30,7 +31,7 @@ STRATEGIES = (
     {"id": "fixed-10", "name": "Fixed 500 + 10%", "description": "500 characters, 50-character overlap"},
     {"id": "fixed-25", "name": "Fixed 500 + 25%", "description": "500 characters, 125-character overlap"},
     {"id": "recursive", "name": "Recursive", "description": "Paragraph, sentence, whitespace, then hard cut"},
-    {"id": "sentence-window", "name": "Sentence window", "description": "Index one sentence, return it with two neighbors"},
+    {"id": "sentence-window", "name": "Sentence window", "description": "Index one sentence, return it with up to two neighbors per side"},
     {"id": "parent-document", "name": "Parent document", "description": "Index 250-character children, return 1,000-character parents"},
     {"id": "semantic", "name": "Semantic (TF-IDF proxy)", "description": "Split at the 80th percentile of adjacent-sentence TF-IDF cosine distance"},
     {"id": "fixed-1000", "name": "Fixed 1000", "description": "1,000 characters, no overlap"},
@@ -56,12 +57,10 @@ def fixed_chunks(text: str, size: int, overlap: int = 0) -> list[dict]:
 
 
 def sentence_ranges(text: str) -> list[tuple[int, int]]:
-    ranges = [(m.start(), m.end()) for m in re.finditer(r"\s*[^.!?]+(?:[.!?]+(?=\s|$)|$)", text)]
-    if not ranges:
-        return [(0, len(text))] if text else []
-    if ranges[-1][1] < len(text):
-        ranges.append((ranges[-1][1], len(text)))
-    return ranges
+    ends = [m.end() for m in re.finditer(r"[.!?]+(?=\s|$)", text)]
+    if text and (not ends or ends[-1] < len(text)):
+        ends.append(len(text))
+    return list(zip([0] + ends, ends))
 
 
 def structural_chunks(text: str, size: int = 500) -> list[dict]:
@@ -69,19 +68,18 @@ def structural_chunks(text: str, size: int = 500) -> list[dict]:
     if len(text) <= size:
         return [chunk(0, len(text), text)] if text else []
     out, start = [], 0
-    separators = ("\n\n", ". ", "? ", "! ", "\n", " ")
+    separators = (("\n\n",), (". ", "? ", "! "), ("\n", " "))
     while start < len(text):
         hard_end = min(len(text), start + size)
-        if hard_end == len(text):
-            end = hard_end
-        else:
+        end = hard_end
+        if hard_end < len(text):
             floor = start + size // 2
-            candidates = []
-            for separator in separators:
-                pos = text.rfind(separator, floor, hard_end)
-                if pos >= 0:
-                    candidates.append(pos + len(separator))
-            end = max(candidates, default=hard_end)
+            for group in separators:
+                candidates = [pos + len(sep) for sep in group
+                              if (pos := text.rfind(sep, floor, hard_end)) >= 0]
+                if candidates:
+                    end = max(candidates)
+                    break
         out.append(chunk(start, end, text))
         start = end
     return out
@@ -143,9 +141,7 @@ def bm25_ranker(texts: list[str], k1: float = BM25_K1, b: float = BM25_B):
             for index, frequency in matches:
                 normalizer = frequency + k1 * (1 - b + b * lengths[index] / average_length)
                 scores[index] += idf * frequency * (k1 + 1) / normalizer
-        ordered = sorted(scores, key=lambda index: (-scores[index], index))
-        ordered.extend(index for index in range(len(rows)) if index not in scores)
-        return ordered
+        return sorted(scores, key=lambda index: (-scores[index], index))
 
     return rank
 
@@ -207,8 +203,10 @@ def aggregate_metrics(rankings: list[dict]) -> dict:
     return metrics
 
 
-def normalize(text: str) -> str:
-    return " ".join(text.casefold().split())
+def contains_answer(question: dict, title: str, start: int, end: int) -> bool:
+    return title == question["document_title"] and any(
+        start <= left and right <= end for left, right in question["spans"]
+    )
 
 
 def metric_selftest() -> None:
@@ -239,21 +237,31 @@ def sample_corpus(raw: dict) -> tuple[list[dict], list[dict]]:
     documents, questions = [], []
     for article in articles[:ARTICLE_COUNT]:
         parts, article_questions = [], []
+        offset = 0
         for paragraph in article["paragraphs"]:
             if parts:
                 parts.append("\n\n")
             context = paragraph["context"]
             parts.append(context)
             for qa in paragraph["qas"]:
-                answers = list(dict.fromkeys(answer["text"] for answer in qa["answers"]))
+                spans = {}
+                for answer in qa["answers"]:
+                    start, text = answer["answer_start"], answer["text"]
+                    if start < 0 or not text.strip() or context[start:start + len(text)] != text:
+                        raise ValueError(f"Invalid SQuAD answer for {qa['id']}")
+                    spans[offset + start, offset + start + len(text)] = text
+                if not spans:
+                    raise ValueError(f"Missing SQuAD answer for {qa['id']}")
                 article_questions.append(
                     {
                         "id": qa["id"],
                         "question": qa["question"],
-                        "answers": answers,
+                        "answers": list(spans.values()),
+                        "spans": list(spans),
                         "document_title": article["title"],
                     }
                 )
+            offset += len(context) + 2  # Paragraphs are joined by two newlines.
         documents.append({"title": article["title"], "text": "".join(parts)})
         questions.extend(article_questions)
     rng.shuffle(questions)
@@ -302,19 +310,17 @@ def score_strategy(strategy: dict, documents: list[dict], questions: list[dict],
             chunks.append(item)
     rank = bm25_ranker([item["index_text"] for item in chunks])
     context_tokens = [count_tokens(item["text"]) for item in chunks]
-    normalized_contexts = [normalize(item["text"]) for item in chunks]
-    unique_context_indexes = list(
-        {
-            (item["document_title"], item["start"], item["end"]): index
-            for index, item in enumerate(chunks)
-        }.values()
-    )
+    contexts = defaultdict(set)
+    for item in chunks:
+        contexts[item["document_title"]].add((item["start"], item["end"]))
 
-    rankings, failures = [], []
+    rankings, failures, orders = [], [], []
     for question in questions:
-        normalized_answers = [normalize(answer) for answer in question["answers"]]
-        hit = lambda index: any(answer in normalized_contexts[index] for answer in normalized_answers)
-        ranked, seen = [], set()
+        title = question["document_title"]
+        relevant = {(title, start, end) for start, end in contexts[title]
+                    if contains_answer(question, title, start, end)}
+        ranked, seen, relevances = [], set(), []
+        remaining, budget_hit = CHAR_BUDGET, False
         for index in rank(question["question"]):
             item = chunks[index]
             identity = (item["document_title"], item["start"], item["end"])
@@ -322,18 +328,23 @@ def score_strategy(strategy: dict, documents: list[dict], questions: list[dict],
                 continue
             seen.add(identity)
             ranked.append(index)
-            if len(ranked) == 10:
+            relevances.append(int(identity in relevant))
+            if remaining > 0:
+                used = min(remaining, len(item["text"]))
+                budget_hit |= contains_answer(question, item["document_title"], item["start"], item["start"] + used)
+                remaining -= used
+            if len(ranked) >= 10 and not remaining:
                 break
-        relevances = [int(hit(index)) for index in ranked]
-        total_relevant = sum(hit(index) for index in unique_context_indexes)
+        orders.append(ranked)
         rankings.append(
             {
                 "relevances": relevances,
-                "total_relevant": total_relevant,
+                "total_relevant": len(relevant),
+                "budget_hit": budget_hit,
                 "context_tokens": [context_tokens[index] for index in ranked],
             }
         )
-        if not any(relevances[:5]) and len(failures) < 4:
+        if ranked and not any(relevances[:5]) and len(failures) < 4:
             top = chunks[ranked[0]]
             failures.append(
                 {
@@ -350,13 +361,18 @@ def score_strategy(strategy: dict, documents: list[dict], questions: list[dict],
     assert recalls == sorted(recalls), f"{strategy['id']} recall@k must be monotone"
     metrics.update(
         {
+            "recall_at_budget": statistics.fmean(row["budget_hit"] for row in rankings),
+            "mean_tokens_at_10": statistics.fmean(sum(row["context_tokens"][:10]) for row in rankings),
             "chunks_per_document": statistics.fmean(chunks_per_doc),
             "mean_chunk_tokens": statistics.fmean(context_tokens),
             "median_chunk_tokens": statistics.median(context_tokens),
             "token_counts_estimated": token_counts_estimated,
         }
     )
-    return {**strategy, "metrics": metrics}, failures
+    doc_ids = {doc["title"]: i for i, doc in enumerate(documents)}
+    raw_chunks = [[doc_ids[c["document_title"]], c["start"], c["end"], tokens]
+                  for c, tokens in zip(chunks, context_tokens)]
+    return {**strategy, "metrics": metrics}, failures, {"chunks": raw_chunks, "orders": orders}
 
 
 def inspector_data(documents: list[dict]) -> list[dict]:
@@ -393,17 +409,19 @@ def main() -> None:
     print(f"token counts: {token_count_method}", flush=True)
 
     results, failures = [], {}
+    raw_run = {"documents": [doc["title"] for doc in documents], "questions": questions, "strategies": {}}
     for strategy in STRATEGIES:
         print(f"building {strategy['name']}", flush=True)
-        result, strategy_failures = score_strategy(strategy, documents, questions, count_tokens, token_counts_estimated)
+        result, strategy_failures, rankings = score_strategy(strategy, documents, questions, count_tokens, token_counts_estimated)
+        raw_run["strategies"][strategy["id"]] = rankings
         results.append(result)
         failures[strategy["id"]] = strategy_failures
 
     winner = max(
         results,
         key=lambda result: (
+            result["metrics"]["recall_at_budget"],
             result["metrics"]["ndcg_at_10"],
-            -(result["metrics"]["context_tokens_to_90"] or math.inf),
         ),
     )["id"]
     best_recall = max(results, key=lambda result: result["metrics"]["recall_at_10"])
@@ -418,8 +436,9 @@ def main() -> None:
         "date": date.today().isoformat(),
         "seed": SEED,
         "token_counting": {"method": token_count_method, "estimated": token_counts_estimated},
-        "hit_criterion": "case-insensitive normalized gold-answer string containment",
+        "hit_criterion": "full annotated answer span in the source article",
         "parameters": {
+            "context_budget_chars": CHAR_BUDGET,
             "bm25_k1": BM25_K1,
             "bm25_b": BM25_B,
             "fixed_size_chars": 500,
@@ -433,6 +452,7 @@ def main() -> None:
         },
     }
     DATA.mkdir(exist_ok=True)
+    (DATA / "rankings.json").write_text(json.dumps(raw_run, separators=(",", ":")) + "\n")
     (DATA / "results.json").write_text(
         json.dumps(
             {
