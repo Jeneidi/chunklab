@@ -27,7 +27,7 @@ Also reported: 1,000 and 2,000 characters.
 | none | COVID-QA: papers on coronaviruses |
 | none | TyDi QA English, file 3 |
 
-The first four final sets hold new documents from sources we tuned on. COVID-QA and TyDi QA are new sources: no choice used them. At most 400 documents and 800 questions each, drawn with a fixed seed. Qasper questions say "the model" or "they", so each one searches its own paper.
+The first four final sets come from sources we tuned on. We believed all their pages were new. That was wrong: 59 of them are also development pages, see the second round. COVID-QA and TyDi QA are new sources: no choice used them. At most 400 documents and 800 questions each, drawn with a fixed seed. Qasper questions say "the model" or "they", so each one searches its own paper.
 
 ## Method, now frozen
 
@@ -68,4 +68,12 @@ Spend cap: $10 at list price for the whole project, running calls included.
 
 ## Result
 
-Won. 80.4% against 71.1% for the simple rival (+9.3 points, 95% range +7.9 to +10.7) and 68.9% for the old winner (+11.6, +10.1 to +13.1). Two of the side tests did not go our way: the chooser was worse than the fixed method, and for answers deep in a document the lead over the simple rival is not clear. Model calls cost about $2.90 at list price for the whole project.
+**First round, all 3,899 questions.** 80.4% against 71.1% for paragraph-first + title (+9.3 points, 95% range +7.9 to +10.7) and 68.9% for the old winner (+11.6, +10.1 to +13.1). The first reading test gave 73.2% against 66.9%. We no longer use that number: it came from one noisy grading.
+
+**Second round, 3,734 questions without repeated pages.** Won. 81.1% against 73.1% for the stronger simple rival (+8.0, +6.5 to +9.4) and 69.3% for the old winner (+11.7, +10.2 to +13.3). Not clear on SQuAD and COVID-QA, and level for answers deep in a document. With embeddings: 90.6% against 86.0% for the rival with the same model (+4.6, +2.7 to +6.6). The chooser was still worse than the fixed method.
+
+**The reading test was not a win.** On 772 new questions the model got 76.4% right with ChunkLab and 75.0% with the rival (+1.5, -0.6 to +3.5). The first 299 questions, graded again: 70.8% against 68.6% for paragraph-first + title (+2.2, -2.3 to +6.6) and 64.4% for paragraph-first (+6.3, +1.9 to +10.9).
+
+After this result we added `evaluate.py anywhere`, a look back: how often do the answer's words stand anywhere in the returned text? 84.0% against 78.2% for the rival (+5.8, +4.5 to +7.1). Many answers stand in several places, so the reading gain is smaller than the search gain.
+
+Model calls cost about $8.50 at list price for the whole project.

@@ -294,13 +294,16 @@ def main() -> None:
     if args.embed and args.command == "split":
         parser.error("--embed works with search and test")
     docs = load_docs(args.docs)
+    if args.embed:
+        try:
+            from scripts.embeddings import Embedder, hybrid, hybrid_rival
+        except ModuleNotFoundError as missing:
+            raise SystemExit(f"--embed needs {missing.name}: pip install -r requirements-benchmark.txt")
     if args.command == "split":
         for doc in docs:
             for p in split(doc["text"], doc["title"]):
                 print(json.dumps({"doc": doc["id"], **p, "text": doc["text"][p["start"]:p["end"]]}))
     elif args.command == "search":
-        if args.embed:
-            from scripts.embeddings import hybrid
         shown = 0
         for shown, (d, s, e) in enumerate(read((hybrid if args.embed else ChunkLab)(docs), args.query, args.chars), 1):
             print(printable(f"--- {docs[d]['id']} [{s}-{e}]\n{docs[d]['text'][s:e].strip()}\n"))
@@ -311,7 +314,6 @@ def main() -> None:
         questions = load_questions(args.query, docs)
         found, methods, ours = {}, dict(METHODS), "chunklab"
         if args.embed:
-            from scripts.embeddings import Embedder, hybrid, hybrid_rival
             embed, ours = Embedder(), "hybrid"
             methods["hybrid-rival"] = "Paragraph-first + title + page score, embeddings and keywords", lambda docs: hybrid_rival(docs, embed)
             methods["hybrid"] = "ChunkLab, embeddings and keywords", lambda docs: hybrid(docs, embed)

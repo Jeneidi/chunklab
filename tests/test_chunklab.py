@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 import chunklab as lab
-from scripts import evaluate
+from scripts import evaluate, reader
 
 ROOT = Path(__file__).resolve().parents[1]
 TEXT = "# Leave\n\nEveryone gets paid leave.\n\n## Carry over\n\nUp to five days move to next year.\n\n```sh\n# not a heading\n```\n"
@@ -55,6 +55,11 @@ class SearchTest(unittest.TestCase):
         index = lab.ChunkLab(docs)
         self.assertEqual(index.pieces[index.rank("when does the heron nest in")[0]][:2], (1, 0))
         self.assertEqual(index.rank("zzz"), [])
+        blocks = lab.METHODS["recursive-page"][1](docs)
+        self.assertEqual(blocks.pieces[blocks.rank("when does the heron nest in")[0]][:2], (1, 0))
+        plain, scored = (lab.Blocks(docs, lab.structural_chunks, page=w) for w in (0, 1))
+        self.assertEqual(plain.rank("heron"), [])  # no block says it, only the page title
+        self.assertEqual({scored.pieces[i][0] for i in scored.rank("heron")}, {1})
         self.assertEqual(lab.ChunkLab(docs[:1]).rank("hunting")[0] > -1, True)
 
     def test_bm25_matches_the_first_benchmark(self):
@@ -84,7 +89,9 @@ class CommandTest(unittest.TestCase):
             shown = self.call("search", docs, "second class trains").stdout
             self.assertIn("\\x1b[31m\\u202e", shown)
             self.assertNotIn("\x1b", shown)
-            self.assertNotEqual(self.call("test", docs, asks, "--embed").returncode, 0)
+            nothing = self.call("search", docs, "zzzzqq")
+            self.assertEqual((nothing.returncode, nothing.stdout, nothing.stderr), (1, "", "No match.\n"))
+            self.assertNotEqual(self.call("split", docs, "--embed").returncode, 0)
             self.assertEqual({json.loads(line)["doc"] for line in self.call("split", docs).stdout.splitlines()}, {"leave.md", "travel.txt"})
             done = self.call("test", docs, asks)
             self.assertIn("1 of 1", done.stdout)
@@ -97,14 +104,16 @@ class CommandTest(unittest.TestCase):
 class PublishedTest(unittest.TestCase):
     def test_readme_and_site_match_the_saved_runs(self):
         rows = evaluate.saved("final")
-        names = sorted({n for n, _ in rows})
+        names = [n for n in evaluate.CORPORA if (n, "chunklab") in rows]
         self.assertEqual(len(names), 6)
         readme, site = (ROOT / "README.md").read_text(), (ROOT / "index.html").read_text()
-        for method in ("recursive", "recursive-title", "chunklab"):
+        self.assertEqual(sum(len(rows[n, "chunklab"]["units"]) for n in names), 3734)
+        self.assertFalse([u for n in names for u in rows[n, "chunklab"]["units"] if u in evaluate.seen_pages(n)])
+        for method in ("recursive", "recursive-title", "recursive-page", "chunklab"):
             for value in [evaluate.mean_share(rows, names, method)] + [evaluate.share(rows[n, method]["cost"], 5000) for n in names]:
                 self.assertIn(f"{value:.1f}%", readme)
                 self.assertIn(f"{value:.1f}%", site)
-        for old in ("recursive", "recursive-title"):
+        for old in evaluate.RIVALS:
             gain = "%+.1f points (95%% range %+.1f to %+.1f)" % evaluate.mean_gain(rows, names, old, "chunklab", 5000, 10000)
             self.assertIn(gain, readme)
         rows = evaluate.saved("final-embeddings")
@@ -112,6 +121,17 @@ class PublishedTest(unittest.TestCase):
             for budget in (1000, 5000):
                 self.assertIn(f"{evaluate.mean_share(rows, names, method, budget):.1f}%", readme)
                 self.assertIn(f"{evaluate.mean_share(rows, names, method, budget):.1f}%", site)
+
+    def test_reading_test_matches_the_saved_replies(self):
+        rows = [json.loads(line) for line in (evaluate.OUT / "final-reader.jsonl").read_text().splitlines()]
+        new, readme, site = reader.result("final", rows, False), (ROOT / "README.md").read_text(), (ROOT / "index.html").read_text()
+        for page in (readme, site):
+            self.assertIn(f"{new['questions']} ", page)
+            self.assertIn("(%+.1f to %+.1f)" % new["gain"]["recursive-page"][1:], page)
+            for value in new["right"].values():
+                self.assertIn(f"{value:.1f}%", page)
+        for gain in reader.result("final", rows, True)["gain"].values():
+            self.assertIn("%+.1f points (%+.1f to %+.1f)" % gain, readme)
 
 
 if __name__ == "__main__":

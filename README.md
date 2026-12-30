@@ -2,56 +2,69 @@
 
 Search a folder of documents and get more of the answers in the same amount of text. One command, standard library only, no key and no model.
 
-**On 3,899 questions from six public collections, ChunkLab put the marked answer inside the first 5,000 characters 80.4% of the time.** The best simple keyword rival, paragraph-first blocks with the page title added, reached 71.1%. The winner of this project's first version reached 68.9%. Plain embedding search needs a model and is about level with ChunkLab. [Both together](#with-embeddings) do best, at 90.2%.
+**On 3,734 questions from six public collections, ChunkLab put the marked answer inside the first 5,000 characters 81.1% of the time.** The strongest simple keyword rival we found (paragraph-first blocks with the page title and a page score) reached 73.1%. The winner of this project's first version reached 69.3%. Most of the gain is on answers near the top of a page. For deeper answers ChunkLab and the rival are level. When a model then answers from the 5,000 characters, the gain in right answers is small and [not clear](#do-better-passages-give-better-answers).
+
+Plain embedding search needs a model. It is 2.3 points ahead of ChunkLab alone, not a clear lead. [Both together](#with-embeddings) do best, at 90.6%.
 
 ```bash
 python3 chunklab.py search my-docs "how many holidays carry over?"
 python3 chunklab.py test   my-docs questions.jsonl      # is it better on YOUR documents?
+python3 chunklab.py test   my-docs questions.jsonl --embed   # the same with a local model
 python3 chunklab.py split  my-docs > passages.jsonl     # use the passages in another search engine
 ```
 
-`my-docs` holds `.md` and `.txt` files. `questions.jsonl` has one `{"question": "...", "answer": "exact words from the document"}` per line. `test` compares six methods on your files and says when the result is too close to call.
+`my-docs` holds `.md` and `.txt` files. `questions.jsonl` has one `{"question": "...", "answer": "exact words from the document"}` per line. `test` compares seven methods on your files and says when the result is too close to call.
 
 ## Results
 
-Share of questions whose full marked answer is in the first 5,000 characters returned. Every method uses the same BM25 formula, the same questions and the same reading rule. The method was fixed and [the plan](PLAN.md) committed before these collections were scored. The gain column has a 95% range that resamples whole documents.
+Share of questions whose full marked answer is in the first 5,000 characters returned. Every method uses the same BM25 formula, the same questions and the same reading rule. The method was fixed and [the plan](PLAN.md) committed before these collections were scored. The rival is paragraph-first blocks, searched with the page title, plus 0.5 x the BM25 score of the whole page. The gain column has a 95% range that resamples whole documents.
 
-| Collection | Documents / questions | Fixed 500 | Paragraph-first | Paragraph-first + title | ChunkLab | Gain over paragraph-first + title |
-|---|---:|---:|---:|---:|---:|---:|
-| SQuAD: Wikipedia articles | 400 / 800 | 79.6% | 82.5% | 84.4% | **88.0%** | +3.6 (+1.6 to +5.7) |
-| Natural Questions: Google searches, Wikipedia pages | 379 / 379 | 45.4% | 52.8% | 59.9% | **78.9%** | +19.0 (+14.8 to +23.5) |
-| Doc2Dial: US government web pages | 247 / 800 | 63.8% | 67.5% | 69.8% | **78.8%** | +9.0 (+5.4 to +12.7) |
-| Qasper: language research papers | 400 / 800 | 62.6% | 67.6% | 66.9% | **71.0%** | +4.1 (+1.5 to +6.8) |
-| COVID-QA: coronavirus papers, new source | 147 / 800 | 63.4% | 74.6% | 75.4% | **76.6%** | +1.2 (-1.1 to +3.8) |
-| TyDi QA: Wikipedia pages, new source | 320 / 320 | 65.9% | 68.1% | 70.6% | **89.4%** | +18.8 (+14.1 to +23.8) |
-| **Mean of the six** | 1,893 / 3,899 | 63.4% | 68.9% | 71.1% | **80.4%** | **+9.3 (+7.9 to +10.7)** |
+| Collection | Pages searched / questions | Fixed 500 | Paragraph-first | Paragraph-first + title | Rival: + title + page score | ChunkLab | Gain over the rival |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| SQuAD: Wikipedia articles | 400 / 798 | 79.6% | 82.5% | 84.3% | 87.1% | **88.0%** | +0.9 (-0.9 to +2.6) |
+| Natural Questions: Google searches, Wikipedia pages | 379 / 370 | 45.7% | 53.2% | 60.3% | 61.1% | **79.2%** | +18.1 (+13.8 to +22.7) |
+| Doc2Dial: US government web pages | 247 / 646 | 64.6% | 70.0% | 72.3% | 73.2% | **82.4%** | +9.1 (+5.2 to +13.2) |
+| Qasper: language research papers | 400 / 800 | 62.6% | 67.6% | 66.9% | 66.9% | **71.0%** | +4.1 (+1.5 to +6.8) |
+| COVID-QA: coronavirus papers, new source | 147 / 800 | 63.4% | 74.6% | 75.4% | **77.0%** | 76.6% | -0.4 (-2.9 to +2.2) |
+| TyDi QA: Wikipedia pages, new source | 320 / 320 | 65.9% | 68.1% | 70.6% | 73.1% | **89.4%** | +16.2 (+11.6 to +20.9) |
+| **Mean of the six** | 1,893 / 3,734 | 63.6% | 69.3% | 71.6% | 73.1% | **81.1%** | **+8.0 (+6.5 to +9.4)** |
 
-- Against paragraph-first + title: +9.3 points (95% range +7.9 to +10.7).
-- Against paragraph-first, the old winner: +11.6 points (95% range +10.1 to +13.1).
-- With only 1,000 characters: ChunkLab 57.1%, paragraph-first + title 46.1%, paragraph-first 44.0%.
+- Against the rival with title and page score: +8.0 points (95% range +6.5 to +9.4).
+- Against paragraph-first + title: +9.5 points (95% range +8.0 to +10.9).
+- Against paragraph-first, the old winner: +11.7 points (95% range +10.2 to +13.3).
+- With only 1,000 characters: ChunkLab 57.6%, the rival 47.2%, paragraph-first 44.6%.
 
-**Where the gain comes from.** Most of it is on answers near the top of a page. When the answer starts in the first 2,000 characters, ChunkLab leads paragraph-first + title by 17.0 points (13.7 to 20.3). For answers deeper in the document the lead is 1.4 points, and the range (-0.9 to +3.6) includes zero. Just reading the best pages from the top is not enough: that finds 42.0%. On COVID-QA the gain is not clear either. We added this breakdown after seeing the final results.
+**Where the gain comes from.** When the answer starts in the first 2,000 characters of a page, ChunkLab leads the rival by 14.9 points (11.7 to 18.1). Deeper in the document the two are level: 0.0 points (-2.4 to +2.3). On SQuAD and COVID-QA there is no clear gain either. Just reading the best pages from the top is not enough: that finds 42.5%. We added this breakdown after seeing the final results.
+
+**Repeated pages.** Of the 1,893 final pages, 59 share at least half of their text with a page used to build the method. We found this after the first scoring. Their 165 questions are not counted above. With them the numbers are 80.4% for ChunkLab and 72.6% for the rival, a gain of 7.8 points (6.4 to 9.2). `evaluate.py overlap` finds these pages.
 
 ### With embeddings
 
-If you can run a small model, use both. `search --embed` joins ChunkLab with [nomic-embed-text-v1.5](https://huggingface.co/nomic-ai/nomic-embed-text-v1.5) on your computer. Tested on the same six sources, 100 documents each, 2,507 questions:
+If you can run a small model, use both. `search --embed` joins ChunkLab with [nomic-embed-text-v1.5](https://huggingface.co/nomic-ai/nomic-embed-text-v1.5) on your computer. Tested on the same six sources, 100 documents each, 2,367 questions:
 
 | Method | 1,000 characters | 5,000 characters |
 |---|---:|---:|
-| Late chunking | 41.7% | 69.4% |
-| Paragraph-first + title, BM25 | 48.5% | 74.4% |
-| Semantic splitting | 60.3% | 81.9% |
-| ChunkLab, BM25 only | 58.6% | 83.3% |
-| Paragraph-first, embeddings | 63.0% | 84.2% |
-| Paragraph-first + title, embeddings | 60.4% | 85.4% |
+| Late chunking | 42.2% | 69.4% |
+| Paragraph-first + title, BM25 | 48.9% | 74.5% |
+| Semantic splitting | 61.0% | 82.3% |
+| ChunkLab, BM25 only | 59.2% | 83.6% |
+| Paragraph-first, embeddings | 63.4% | 84.8% |
 | Paragraph-first + title, embeddings and BM25 | 58.9% | 85.6% |
-| **ChunkLab, embeddings and BM25** (`--embed`) | **68.7%** | **90.2%** |
+| Paragraph-first + title, embeddings | 60.9% | 85.9% |
+| Paragraph-first + title + page score, embeddings and BM25 | 59.0% | 86.0% |
+| **ChunkLab, embeddings and BM25** (`--embed`) | **68.8%** | **90.6%** |
 
-The last row beats the row above it by 4.6 points (2.8 to 6.6). Plain embedding search and ChunkLab without a model are about level at 5,000 characters, and plain embeddings are better at 1,000. Late chunking averages word vectors after the model reads up to 2,000 tokens at once. It did badly on long pages with this model.
+The last row beats the row above it by 4.6 points (2.7 to 6.6). Plain embedding search with titles leads ChunkLab without a model by 2.3 points at 5,000 characters, which is not clear (-0.1 to +4.8). Late chunking averages word vectors after the model reads up to 2,000 tokens at once. It did badly on long pages with this model.
 
 ### Do better passages give better answers?
 
-Claude Haiku 5.5 answered 299 questions from the 5,000 characters of each method. A second pass graded the replies without seeing the method. ChunkLab 73.2% correct, paragraph-first + title 66.9%, paragraph-first 64.6%. The lead over paragraph-first + title is 6.3 points (1.6 to 11.3). One more question is left out because the model declined to answer it.
+Not clearly, at this length. Claude Haiku 5.5 answered 772 questions from the 5,000 characters of each method, at most 150 per collection and one per page. It got 76.4% right with ChunkLab and 75.0% with the rival: +1.5 points (-0.6 to +3.5).
+
+The gain here is smaller than in the search test because an answer often stands in more than one place. Counted anywhere in the returned text, ChunkLab returns the answer's words 84.0% of the time and the rival 78.2% (+5.8, 4.5 to 7.1).
+
+An earlier set of 299 questions compared the simpler blocks. ChunkLab got 70.8% right. Against paragraph-first that is +6.3 points (+1.9 to +10.9), a clear gain. Against paragraph-first + title it is +2.2 points (-2.3 to +6.6), not clear.
+
+The same model graded every reply five times, in different random orders and without seeing the method. We average the five marks. The ranges include the grading noise. An older version of this page claimed a clear lead over paragraph-first + title. That came from a single grading and was wrong. In each set one question is left out because the model declined to answer it.
 
 ## How it works
 
@@ -65,18 +78,21 @@ What each part adds, measured by taking it out of the full method:
 | Removed | Points lost (95% range) |
 |---|---:|
 | Page score | 7.3 (6.1 to 8.5) |
-| Only the fade with distance | 6.1 (5.0 to 7.4) |
-| Section score | 3.0 (2.2 to 3.9) |
+| Only the fade with distance | 6.2 (4.9 to 7.4) |
+| Section score | 3.2 (2.3 to 4.0) |
 | Page title | 1.7 (1.2 to 2.3) |
-| Headings | 0.8 (0.3 to 1.3) |
+| Headings | 1.0 (0.5 to 1.5) |
+| Small passages and sections (500-character blocks with the title and the fading page score instead) | 2.6 (1.7 to 3.6) |
 
-**What did not work.** Picking the best method per collection from labelled questions was worse than always using ChunkLab: 1.3 points worse with 30 questions, 0.4 worse with 100.
+The page score that fades with distance is the main source of the gain.
+
+**What did not work.** Picking the best method per collection from labelled questions was worse than always using ChunkLab: 1.3 points worse with 30 questions, 0.5 worse with 100.
 
 ## Limits
 
 - English text only. The keyword search does not match word forms ("holiday" and "holidays").
-- An answer counts only where an annotator marked it. Other correct passages get no credit.
-- SQuAD, Natural Questions, Doc2Dial and Qasper were also used to build the method, with different documents. No choice used COVID-QA or TyDi QA.
+- An answer counts only where an annotator marked it. Other correct passages get no credit, except in the "anywhere" count above.
+- SQuAD, Natural Questions, Doc2Dial and Qasper were also sources for building the method. Questions about pages that appear in both parts are not counted. No choice used COVID-QA or TyDi QA.
 - Qasper questions search one paper at a time. The others search the whole collection, at most 400 documents.
 - In a folder with one document there is no page score, so expect a smaller gain.
 
@@ -95,9 +111,11 @@ To score everything again (about 700 MB of public data, checked by SHA-256):
 ```bash
 pip install -r requirements-benchmark.txt
 python3 scripts/evaluate.py final           # keeps finished lines in data/runs/final.jsonl
+python3 scripts/evaluate.py overlap         # final pages that are also development pages
 python3 scripts/evaluate.py depth           # near the top or deeper in the page
+python3 scripts/evaluate.py anywhere        # count the answer in any place, not only the marked one
 python3 scripts/embeddings.py final
-python3 scripts/reader.py final 50          # needs the claude command, about $3 at list price
+python3 scripts/reader.py final 150         # needs the claude command, about $8 at list price
 ```
 
 Delete a file in `data/runs/` first to run it from zero.

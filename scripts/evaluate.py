@@ -7,6 +7,7 @@
   python3 scripts/evaluate.py overlap  find final pages that are also development pages
   python3 scripts/evaluate.py report   tables and intervals from the saved lines
   python3 scripts/evaluate.py depth    is the gain only near the top of a page? (added after the final test)
+  python3 scripts/evaluate.py anywhere count the answer's words anywhere in the returned text (added after the final test)
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ from __future__ import annotations
 import json
 import math
 import random
+import re
 import sys
 from functools import partial
 from multiprocessing import Pool
@@ -230,7 +232,7 @@ class PageStart(lab.Blocks):
     """The laziest rival: rank whole pages and read the best ones from the top."""
 
     def __init__(self, docs, size):
-        self.docs, self.pieces = docs, [(d, 0, min(size, len(doc["text"]))) for d, doc in enumerate(docs)]
+        self.docs, self.page, self.pieces = docs, None, [(d, 0, min(size, len(doc["text"]))) for d, doc in enumerate(docs)]
         self.index = lab.BM25([doc["title"] + "\n" + doc["text"] for doc in docs])
 
 
@@ -257,6 +259,34 @@ def depth() -> None:
             print("  against %-16s %+.1f points, 95%% interval %+.1f to %+.1f" % (old, *mean_gain(part, names, old, "chunklab", 5000)))
 
 
+def anywhere() -> None:
+    """A softer count: the answer may stand in another place than the marked one, on any page."""
+    speed_up()
+    rows, names = {}, [n for n in CORPORA if n.endswith("-final")]
+    for name in names:
+        corpus = load(name)
+        docs, place = corpus["docs"], {d["id"]: i for i, d in enumerate(corpus["docs"])}
+        questions = [q for q in corpus["questions"] if q["doc"] not in seen_pages(name)]
+        for method in (*RIVALS, "chunklab"):
+            whole = METHODS[method](docs) if corpus["scope"] == "corpus" else None
+            costs = {b: [] for b in BUDGETS}
+            for q in questions:
+                index = whole or METHODS[method]([docs[place[q["doc"]]]])
+                wanted = [re.compile(r"(?<!\w)" + r"\s+".join(map(re.escape, a.split())) + r"(?!\w)", re.I) for a in q["answers"]]
+                for budget in BUDGETS:
+                    seen: dict = {}
+                    for d, s, e in lab.read(index, q["question"], budget):
+                        seen[d] = lab.merge(seen.get(d, []) + [(s, e)])
+                    texts = [index.docs[d]["text"][s:e] for d, spans in seen.items() for s, e in spans]
+                    costs[budget].append(0 if any(w.search(t) for w in wanted for t in texts) else None)
+            for budget in BUDGETS:
+                rows[name, (method, budget)] = {"questions": [q["id"] for q in questions], "units": [q["doc"] for q in questions], "cost": costs[budget]}
+    for budget in BUDGETS:
+        print(f"answer anywhere in {budget} characters:", *(f"{m} {mean_share(rows, names, (m, budget)):.1f}%" for m in (*RIVALS, "chunklab")))
+        for old in RIVALS:
+            print("  against %-16s %+.1f points, 95%% interval %+.1f to %+.1f" % (old, *mean_gain(rows, names, (old, budget), ("chunklab", budget), 5000)))
+
+
 def main() -> None:
     part = sys.argv[1] if len(sys.argv) > 1 else "report"
     if part == "report":
@@ -273,6 +303,8 @@ def main() -> None:
         return overlap()
     if part == "depth":
         return depth()
+    if part == "anywhere":
+        return anywhere()
     if part == "check":
         corpus = load("doc2dial-dev")
         plain = {m: run(corpus, build) for m, build in METHODS.items()}
@@ -284,7 +316,7 @@ def main() -> None:
         raise SystemExit(__doc__)
     done = saved(part)
     tasks = [(n, m) for n in CORPORA if n.endswith("-" + part) for m in METHODS if (n, m) not in done]
-    with Pool(4, speed_up) as pool, (OUT / f"{part}.jsonl").open("a") as out:
+    with Pool(2, speed_up) as pool, (OUT / f"{part}.jsonl").open("a") as out:
         for row in pool.imap_unordered(job, tasks):
             out.write(json.dumps(row) + "\n")
             out.flush()
