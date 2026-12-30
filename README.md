@@ -2,7 +2,7 @@
 
 Search a folder of documents and get more of the answers in the same amount of text. One command, standard library only, no key and no model.
 
-**On 3,899 questions from six public collections, ChunkLab put the marked answer inside the first 5,000 characters 80.4% of the time.** The strongest simple rival, paragraph-first blocks with the page title added, reached 71.1%. The winner of this project's first version reached 68.9%.
+**On 3,899 questions from six public collections, ChunkLab put the marked answer inside the first 5,000 characters 80.4% of the time.** The best simple keyword rival, paragraph-first blocks with the page title added, reached 71.1%. The winner of this project's first version reached 68.9%. Plain embedding search needs a model and is about level with ChunkLab. [Both together](#with-embeddings) do best, at 90.2%.
 
 ```bash
 python3 chunklab.py search my-docs "how many holidays carry over?"
