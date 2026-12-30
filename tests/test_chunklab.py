@@ -99,6 +99,10 @@ class CommandTest(unittest.TestCase):
             asks.write_text('{"question": 5}\n')
             self.assertIn("line 1: expected", self.call("test", docs, asks).stderr)
             self.assertNotEqual(self.call("search", docs).returncode, 0)
+            missing = self.call("test", docs, Path(tmp) / "none.jsonl")
+            self.assertEqual((missing.returncode, missing.stdout, len(missing.stderr.splitlines())), (1, "", 1))
+            asks.write_bytes(b"\xff\xfe\x00")
+            self.assertIn("line 1: expected", self.call("test", docs, asks).stderr)
 
 
 class PublishedTest(unittest.TestCase):
@@ -113,6 +117,10 @@ class PublishedTest(unittest.TestCase):
             for value in [evaluate.mean_share(rows, names, method)] + [evaluate.share(rows[n, method]["cost"], 5000) for n in names]:
                 self.assertIn(f"{value:.1f}%", readme)
                 self.assertIn(f"{value:.1f}%", site)
+        fading = [evaluate.mean_share(rows, names, "blocks + fading page")] + [evaluate.share(rows[n, "blocks + fading page"]["cost"], 5000) for n in names]
+        self.assertIn(f"{fading[0]:.1f}%", readme)
+        for value in fading:
+            self.assertIn(f"<td>{value:.1f}%</td>", site)
         for old in evaluate.RIVALS:
             gain = "%+.1f points (95%% range %+.1f to %+.1f)" % evaluate.mean_gain(rows, names, old, "chunklab", 5000, 10000)
             self.assertIn(gain, readme)
@@ -125,12 +133,15 @@ class PublishedTest(unittest.TestCase):
     def test_reading_test_matches_the_saved_replies(self):
         rows = [json.loads(line) for line in (evaluate.OUT / "final-reader.jsonl").read_text().splitlines()]
         new, readme, site = reader.result("final", rows, False), (ROOT / "README.md").read_text(), (ROOT / "index.html").read_text()
+        self.assertEqual((new["declined"], new["ungraded"]), (0, 1))
         for page in (readme, site):
             self.assertIn(f"{new['questions']} ", page)
             self.assertIn("(%+.1f to %+.1f)" % new["gain"]["recursive-page"][1:], page)
             for value in new["right"].values():
                 self.assertIn(f"{value:.1f}%", page)
-        for gain in reader.result("final", rows, True)["gain"].values():
+        first = reader.result("final", rows, True)
+        self.assertEqual((first["declined"], first["ungraded"]), (1, 0))
+        for gain in first["gain"].values():
             self.assertIn("%+.1f points (%+.1f to %+.1f)" % gain, readme)
 
 

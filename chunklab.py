@@ -261,7 +261,7 @@ def load_docs(folder: str) -> list[dict]:
 def load_questions(path: str, docs: list[dict]) -> list[dict]:
     """One JSON object per line: {"question": ..., "answer": exact text from the document, "doc": file name (optional)}."""
     out = []
-    for number, line in enumerate(Path(path).read_text(encoding="utf-8-sig").splitlines(), 1):
+    for number, line in enumerate(Path(path).read_text(encoding="utf-8-sig", errors="replace").splitlines(), 1):
         if not line.strip():
             continue
         try:
@@ -335,3 +335,5 @@ if __name__ == "__main__":
         main()
     except BrokenPipeError:
         sys.stderr.close()
+    except OSError as error:  # a missing or unreadable file
+        raise SystemExit(f"chunklab: {error}")

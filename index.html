@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ChunkLab | More answers in the same amount of text</title>
-  <meta name="description" content="Search a folder of documents and find more of the answers in the same amount of text. 81.1% found against 73.1% for the strongest simple keyword rival, on 3,734 questions.">
+  <meta name="description" content="Search a folder of documents and find more of the answers in the same amount of text. 81.1% found against 73.1% for the strongest simple keyword rival we tested, on 3,734 questions.">
   <meta name="theme-color" content="#FFB81C">
   <meta name="color-scheme" content="light">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23FFB81C'/%3E%3Cg transform='translate(4 4) scale(.667)' fill='none' stroke='%23111' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z'/%3E%3Cpath d='m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65'/%3E%3Cpath d='m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65'/%3E%3C/g%3E%3C/svg%3E">
@@ -61,7 +61,7 @@
         <span class="line"><span>split the</span></span>
         <span class="line"><span>text?</span></span>
       </h1>
-      <p class="lead hero-sub">ChunkLab searches your documents and finds more of the answers in the same amount of text. With 5,000 characters per question it found 81.1%. The strongest simple keyword rival found 73.1%. Most of the gain is on answers near the top of a page.</p>
+      <p class="lead hero-sub">ChunkLab searches your documents and finds more of the answers in the same amount of text. With 5,000 characters per question it found 81.1%. The strongest simple keyword rival we tested found 73.1%. Most of the gain is on answers near the top of a page.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#results">See the results</a>
         <a class="btn btn-ghost" href="#use">Use it on your files</a>
@@ -93,7 +93,7 @@
         <h2 id="results-title" class="h2">Answers found in 5,000 characters</h2>
         <div class="stats" aria-label="Main result">
           <div class="stat"><b>81.1%</b><span>ChunkLab</span></div>
-          <div class="stat"><b>73.1%</b><span>strongest simple keyword rival: paragraph blocks with the page title and a page score</span></div>
+          <div class="stat"><b>73.1%</b><span>strongest simple keyword rival we tested: paragraph blocks with the page title and a page score</span></div>
           <div class="stat"><b>69.3%</b><span>paragraph blocks, the winner of our first test</span></div>
           <div class="stat"><b>3,734</b><span>questions from six public collections, scored after the method was fixed</span></div>
         </div>
@@ -105,21 +105,21 @@
         <div>
           <h2 id="collections-title" class="h2">Six collections, one method</h2>
         </div>
-        <p>All methods use the same keyword formula and the same questions. The rival is paragraph blocks with the page title and a page score. Gain means points over that rival, with the 95% range. On SQuAD and COVID-QA there is no clear gain.</p>
+        <p>All methods use the same keyword formula and the same questions. The rival is paragraph blocks with the page title and a page score. Gain means points over that rival, with the 95% range. “Rival + our page score” gives the rival ChunkLab’s own page score, which fades with distance from the top. That score brings most of the gain: it lifts the rival from 73.1% to 78.4%. On SQuAD and COVID-QA there is no clear gain.</p>
       </div>
       <div class="table-shell" tabindex="0" role="region" aria-label="Scrollable results for six collections">
         <table class="plain-table" id="collections-table">
           <thead>
-            <tr><th scope="col">Collection</th><th scope="col">ChunkLab</th><th scope="col">Rival</th><th scope="col">Gain (95% range)</th><th scope="col">Paragraph + title</th><th scope="col">Paragraph</th><th scope="col">Fixed 500</th><th scope="col">Pages / questions</th></tr>
+            <tr><th scope="col">Collection</th><th scope="col">ChunkLab</th><th scope="col">Rival</th><th scope="col">Gain (95% range)</th><th scope="col">Rival + our page score</th><th scope="col">Paragraph + title</th><th scope="col">Paragraph</th><th scope="col">Fixed 500</th></tr>
           </thead>
           <tbody>
-            <tr><td>SQuAD<small>Wikipedia articles</small></td><td>88.0%</td><td>87.1%</td><td>+0.9 (-0.9 to +2.6)</td><td>84.3%</td><td>82.5%</td><td>79.6%</td><td>400 / 798</td></tr>
-            <tr><td>Natural Questions<small>Google searches, Wikipedia pages</small></td><td>79.2%</td><td>61.1%</td><td>+18.1 (+13.8 to +22.7)</td><td>60.3%</td><td>53.2%</td><td>45.7%</td><td>379 / 370</td></tr>
-            <tr><td>Doc2Dial<small>US government web pages</small></td><td>82.4%</td><td>73.2%</td><td>+9.1 (+5.2 to +13.2)</td><td>72.3%</td><td>70.0%</td><td>64.6%</td><td>247 / 646</td></tr>
-            <tr><td>Qasper<small>language research papers</small></td><td>71.0%</td><td>66.9%</td><td>+4.1 (+1.5 to +6.8)</td><td>66.9%</td><td>67.6%</td><td>62.6%</td><td>400 / 800</td></tr>
-            <tr><td>COVID-QA<small>coronavirus papers, new source</small></td><td>76.6%</td><td>77.0%</td><td>-0.4 (-2.9 to +2.2)</td><td>75.4%</td><td>74.6%</td><td>63.4%</td><td>147 / 800</td></tr>
-            <tr><td>TyDi QA<small>Wikipedia pages, new source</small></td><td>89.4%</td><td>73.1%</td><td>+16.2 (+11.6 to +20.9)</td><td>70.6%</td><td>68.1%</td><td>65.9%</td><td>320 / 320</td></tr>
-            <tr class="total"><td>Mean of the six</td><td>81.1%</td><td>73.1%</td><td>+8.0 (+6.5 to +9.4)</td><td>71.6%</td><td>69.3%</td><td>63.6%</td><td>1,893 / 3,734</td></tr>
+            <tr><td>SQuAD<small>Wikipedia articles</small><small>400 pages, 798 questions</small></td><td>88.0%</td><td>87.1%</td><td>+0.9 (-0.9 to +2.6)</td><td>84.0%</td><td>84.3%</td><td>82.5%</td><td>79.6%</td></tr>
+            <tr><td>Natural Questions<small>Google searches, Wikipedia pages</small><small>379 pages, 370 questions</small></td><td>79.2%</td><td>61.1%</td><td>+18.1 (+13.8 to +22.7)</td><td>77.6%</td><td>60.3%</td><td>53.2%</td><td>45.7%</td></tr>
+            <tr><td>Doc2Dial<small>US government web pages</small><small>247 pages, 646 questions</small></td><td>82.4%</td><td>73.2%</td><td>+9.1 (+5.2 to +13.2)</td><td>78.8%</td><td>72.3%</td><td>70.0%</td><td>64.6%</td></tr>
+            <tr><td>Qasper<small>language research papers</small><small>400 pages, 800 questions</small></td><td>71.0%</td><td>66.9%</td><td>+4.1 (+1.5 to +6.8)</td><td>66.9%</td><td>66.9%</td><td>67.6%</td><td>62.6%</td></tr>
+            <tr><td>COVID-QA<small>coronavirus papers, new source</small><small>147 pages, 800 questions</small></td><td>76.6%</td><td>77.0%</td><td>-0.4 (-2.9 to +2.2)</td><td>76.2%</td><td>75.4%</td><td>74.6%</td><td>63.4%</td></tr>
+            <tr><td>TyDi QA<small>Wikipedia pages, new source</small><small>320 pages, 320 questions</small></td><td>89.4%</td><td>73.1%</td><td>+16.2 (+11.6 to +20.9)</td><td>87.2%</td><td>70.6%</td><td>68.1%</td><td>65.9%</td></tr>
+            <tr class="total"><td>Mean of the six<small>1,893 pages, 3,734 questions</small></td><td>81.1%</td><td>73.1%</td><td>+8.0 (+6.5 to +9.4)</td><td>78.4%</td><td>71.6%</td><td>69.3%</td><td>63.6%</td></tr>
           </tbody>
         </table>
       </div>

@@ -3,6 +3,7 @@
 
   python3 scripts/reader.py dev 0         grade the 5 development questions per collection
   python3 scripts/reader.py final 150     up to 150 questions per collection that the first reading test did not ask
+  python3 scripts/reader.py report        the final result from the saved replies and marks, no calls and no downloads
 
 The first test asked 5 (dev) or 50 (final) questions per collection. Its replies are graded again the same way.
 Identical replies to one question are graded once. Every reply gets five marks, each in another random order.
@@ -66,9 +67,12 @@ def same(reply: str) -> str:
 
 
 def main() -> None:
-    part, count = sys.argv[1], int(sys.argv[2])
+    part = "final" if sys.argv[1] == "report" else sys.argv[1]
     path, lock, running = OUT / f"{part}-reader.jsonl", Lock(), 0
     rows = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+    if sys.argv[1] == "report":
+        return report(part, rows)
+    count = int(sys.argv[2])
     done, out = {(r["corpus"], r["id"], r["arm"]) for r in rows if "arm" in r}, path.open("a")
 
     def call(*args) -> tuple[str | None, float]:
@@ -151,9 +155,11 @@ def result(part: str, rows: list[dict], first: bool, draws: int = 10000) -> dict
     for r in rows:
         for key, mark in zip(r["keys"], r["marks"]) if "pass" in r else ():
             marks.setdefault(tuple(key), {})[r["pass"]] = mark
-    asked: dict = {}
+    asked, declined = {}, set()
     for r in rows:
         if "arm" in r:
+            if r["reply"] is None:
+                declined.add((r["corpus"], r["id"]))
             got = marks.get((r["corpus"], r["id"], same(r["reply"])), {}) if r["reply"] is not None else {}
             asked.setdefault((r["corpus"], r["id"]), {})[r["arm"]] = [got[p] for p in range(PASSES)] if len(got) == PASSES else None
     arms = FIRST_ARMS if first else ARMS
@@ -161,7 +167,7 @@ def result(part: str, rows: list[dict], first: bool, draws: int = 10000) -> dict
     whole = {k: v for k, v in asked.items() if all(v.values())}
     names = [n for n in CORPORA if any(k[0] == n for k in whole)]
     sets = {n: [v for k, v in whole.items() if k[0] == n] for n in names}
-    out = {"questions": len(whole), "left out": len(asked) - len(whole), "right": {}, "gain": {},
+    out = {"questions": len(whole), "declined": len(declined & set(asked)), "ungraded": len(set(asked) - set(whole) - declined), "right": {}, "gain": {},
            "cells": {a: {n: 100 * sum(sum(q[a]) for q in sets[n]) / PASSES / len(sets[n]) for n in names} for a in arms}}
     for arm in arms:
         out["right"][arm] = sum(out["cells"][arm].values()) / len(names)
@@ -182,7 +188,7 @@ def report(part: str, rows: list[dict]) -> None:
         if part == "dev" and not first:
             continue  # development only has the first questions
         r = result(part, rows, first)
-        print(f"\n{label}: {r['questions']}, left out because the model declined {r['left out']}")
+        print(f"\n{label}: {r['questions']}, left out: {r['declined']} because the model declined to answer, {r['ungraded']} because a grading pass gave no usable mark")
         for arm, share in r["right"].items():
             print(f"{arm:18s} {share:.1f}% right ", *(f"{n} {c:.0f}" for n, c in r["cells"][arm].items()))
         for old, gain in r["gain"].items():

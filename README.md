@@ -2,7 +2,7 @@
 
 Search a folder of documents and get more of the answers in the same amount of text. One command, standard library only, no key and no model.
 
-**On 3,734 questions from six public collections, ChunkLab put the marked answer inside the first 5,000 characters 81.1% of the time.** The strongest simple keyword rival we found (paragraph-first blocks with the page title and a page score) reached 73.1%. The winner of this project's first version reached 69.3%. Most of the gain is on answers near the top of a page. For deeper answers ChunkLab and the rival are level. When a model then answers from the 5,000 characters, the gain in right answers is small and [not clear](#do-better-passages-give-better-answers).
+**On 3,734 questions from six public collections, ChunkLab put the marked answer inside the first 5,000 characters 81.1% of the time.** The strongest simple keyword rival we tested (paragraph-first blocks with the page title and a page score) reached 73.1%. The same blocks with ChunkLab's own page score, which fades with distance from the top, reach 78.4%: that score brings most of the gain. The winner of this project's first version reached 69.3%. So the gain is on answers near the top of a page. For deeper answers ChunkLab and the rival are level. When a model then answers from the 5,000 characters, the gain in right answers is small and [not clear](#do-better-passages-give-better-answers).
 
 Plain embedding search needs a model. It is 2.3 points ahead of ChunkLab alone, not a clear lead. [Both together](#with-embeddings) do best, at 90.6%.
 
@@ -30,6 +30,7 @@ Share of questions whose full marked answer is in the first 5,000 characters ret
 | **Mean of the six** | 1,893 / 3,734 | 63.6% | 69.3% | 71.6% | 73.1% | **81.1%** | **+8.0 (+6.5 to +9.4)** |
 
 - Against the rival with title and page score: +8.0 points (95% range +6.5 to +9.4).
+- Against the rival's blocks with ChunkLab's fading page score (78.4%): +2.6 points (95% range +1.7 to +3.6). This is what the small passages and sections add.
 - Against paragraph-first + title: +9.5 points (95% range +8.0 to +10.9).
 - Against paragraph-first, the old winner: +11.7 points (95% range +10.2 to +13.3).
 - With only 1,000 characters: ChunkLab 57.6%, the rival 47.2%, paragraph-first 44.6%.
@@ -64,7 +65,7 @@ The gain here is smaller than in the search test because an answer often stands 
 
 An earlier set of 299 questions compared the simpler blocks. ChunkLab got 70.8% right. Against paragraph-first that is +6.3 points (+1.9 to +10.9), a clear gain. Against paragraph-first + title it is +2.2 points (-2.3 to +6.6), not clear.
 
-The same model graded every reply five times, in different random orders and without seeing the method. We average the five marks. The ranges include the grading noise. An older version of this page claimed a clear lead over paragraph-first + title. That came from a single grading and was wrong. In each set one question is left out because the model declined to answer it.
+The same model graded every reply five times, in different random orders and without seeing the method. We average the five marks. The ranges include the grading noise. An older version of this page claimed a clear lead over paragraph-first + title. That came from a single grading and was wrong. Each set leaves out one question. In the first set the model declined to answer it. In the new set two of the five gradings gave no usable mark for the rival's reply.
 
 ## How it works
 
@@ -90,7 +91,7 @@ The page score that fades with distance is the main source of the gain.
 
 ## Limits
 
-- English text only. The keyword search does not match word forms ("holiday" and "holidays").
+- English text only. The keyword search does not match word forms ("holiday" and "holidays"). Adding that is the next thing to try, chosen on the development collections and scored on new final ones, because these final questions are now used.
 - An answer counts only where an annotator marked it. Other correct passages get no credit, except in the "anywhere" count above.
 - SQuAD, Natural Questions, Doc2Dial and Qasper were also sources for building the method. Questions about pages that appear in both parts are not counted. No choice used COVID-QA or TyDi QA.
 - Qasper questions search one paper at a time. The others search the whole collection, at most 400 documents.
@@ -102,7 +103,8 @@ The checks need Python 3.10+ and Node.js 20+, no packages and no downloads.
 
 ```bash
 python3 -B -m unittest discover -s tests
-python3 scripts/evaluate.py report          # every table above, from the saved results
+python3 scripts/evaluate.py report          # the search tables above, from the saved results
+python3 scripts/reader.py report            # the reading test, from the saved replies and marks
 node app.js --selftest && node --test tests/live.test.js
 ```
 
@@ -139,4 +141,4 @@ Rebuild it with `python3 scripts/build_benchmark.py`. R@k is the share of questi
 
 ## Data and licences
 
-Code is MIT. [SQuAD](https://rajpurkar.github.io/SQuAD-explorer/) CC BY-SA 4.0. [Natural Questions](https://huggingface.co/datasets/google-research-datasets/natural_questions) CC BY-SA 3.0. [Doc2Dial](https://doc2dial.github.io/) CC BY 3.0. [Qasper](https://huggingface.co/datasets/allenai/qasper) CC BY 4.0. [COVID-QA](https://github.com/deepset-ai/COVID-QA) Apache 2.0. [TyDi QA](https://github.com/google-research-datasets/tydiqa) Apache 2.0. The repo stores question numbers, scores, and short questions and answers from the reading test, not the documents.
+Code is MIT. [SQuAD](https://rajpurkar.github.io/SQuAD-explorer/) CC BY-SA 4.0. [Natural Questions](https://huggingface.co/datasets/google-research-datasets/natural_questions) CC BY-SA 3.0. [Doc2Dial](https://doc2dial.github.io/) CC BY 3.0. [Qasper](https://huggingface.co/datasets/allenai/qasper) CC BY 4.0. [COVID-QA](https://github.com/deepset-ai/COVID-QA) Apache 2.0. [TyDi QA](https://github.com/google-research-datasets/tydiqa) Apache 2.0. The repo stores question numbers, scores, and short questions and answers from the reading test, not the documents. Those questions and answers keep the licence of their source.
