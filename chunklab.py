@@ -6,7 +6,7 @@
   python3 chunklab.py split  DOCS > passages.jsonl    write the passages for another search engine
 
 Standard library only. No key, no model, nothing leaves your computer.
-`search --embed` adds a local embedding model (pip install -r requirements-benchmark.txt).
+`search --embed` and `test --embed` add a local embedding model (pip install -r requirements-benchmark.txt).
 """
 
 from __future__ import annotations
@@ -26,6 +26,7 @@ from scripts.build_benchmark import BM25_B, BM25_K1, fixed_chunks, structural_ch
 
 PASSAGE, SECTION = 300, 900        # characters
 SECTION_WEIGHT, PAGE_WEIGHT, OPENING_CHARS = 0.7, 1.5, 1000
+RIVAL_PAGE_WEIGHT = 0.5            # best of 0.25 to 2 on the development collections
 BUDGET = 5000
 FENCE = re.compile(r"(?ms)^ {0,3}(```|~~~).*?(?:^ {0,3}\1[^\n]*$|\Z)")
 
@@ -146,15 +147,20 @@ class ChunkLab:
 
 
 class Blocks:
-    """The usual way: cut every document into blocks and rank the blocks with BM25."""
+    """The usual way: cut every document into blocks and rank the blocks with BM25, plus the score of the whole page if asked."""
 
-    def __init__(self, docs: list[dict], cutter, title: bool = False):
-        self.docs = docs
+    def __init__(self, docs: list[dict], cutter, title: bool = False, page: float = 0, fade: bool = False):
+        self.docs, self.weight, self.fade = docs, page, fade
+        self.page = BM25([doc["title"] + "\n" + doc["text"] for doc in docs]) if page and len(docs) > 1 else None
         self.pieces = [(d, c["start"], c["end"]) for d, doc in enumerate(docs) for c in cutter(doc["text"])]
         self.index = BM25([(docs[d]["title"] + "\n" if title else "") + docs[d]["text"][s:e] for d, s, e in self.pieces])
 
     def rank(self, query: str, limit: int = 600) -> list[int]:
-        scores = self.index.scores(query)
+        scores, page = self.index.scores(query), self.page.scores(query) if self.page else {}
+        if page:
+            for i, (doc, start, _) in enumerate(self.pieces):
+                if doc in page:
+                    scores[i] += self.weight * page[doc] * (1 / (1 + start / OPENING_CHARS) if self.fade else 1)
         return heapq.nsmallest(limit, scores, key=lambda i: (-scores[i], i))
 
 
@@ -164,6 +170,7 @@ METHODS = {
     "fixed-1000": ("Fixed 1,000 characters", lambda docs: Blocks(docs, lambda t: fixed_chunks(t, 1000))),
     "recursive": ("Paragraph-first 500", lambda docs: Blocks(docs, structural_chunks)),
     "recursive-title": ("Paragraph-first 500 + page title", lambda docs: Blocks(docs, structural_chunks, True)),
+    "recursive-page": ("Paragraph-first 500 + title + page score", lambda docs: Blocks(docs, structural_chunks, True, RIVAL_PAGE_WEIGHT)),
     "chunklab": ("ChunkLab", ChunkLab),
 }
 
@@ -284,8 +291,8 @@ def main() -> None:
     args = parser.parse_args()
     if args.chars < 1 or args.command != "split" and not args.query:
         parser.error("search needs a question, test needs a questions file, and --chars must be positive")
-    if args.embed and args.command != "search":
-        parser.error("--embed works with search only")
+    if args.embed and args.command == "split":
+        parser.error("--embed works with search and test")
     docs = load_docs(args.docs)
     if args.command == "split":
         for doc in docs:
@@ -294,22 +301,31 @@ def main() -> None:
     elif args.command == "search":
         if args.embed:
             from scripts.embeddings import hybrid
-        for d, s, e in read((hybrid if args.embed else ChunkLab)(docs), args.query, args.chars):
+        shown = 0
+        for shown, (d, s, e) in enumerate(read((hybrid if args.embed else ChunkLab)(docs), args.query, args.chars), 1):
             print(printable(f"--- {docs[d]['id']} [{s}-{e}]\n{docs[d]['text'][s:e].strip()}\n"))
+        if not shown:
+            print("No match.", file=sys.stderr)
+            raise SystemExit(1)  # like grep
     else:
         questions = load_questions(args.query, docs)
-        found = {}
-        for key, (name, build) in METHODS.items():
+        found, methods, ours = {}, dict(METHODS), "chunklab"
+        if args.embed:
+            from scripts.embeddings import Embedder, hybrid, hybrid_rival
+            embed, ours = Embedder(), "hybrid"
+            methods["hybrid-rival"] = "Paragraph-first + title + page score, embeddings and keywords", lambda docs: hybrid_rival(docs, embed)
+            methods["hybrid"] = "ChunkLab, embeddings and keywords", lambda docs: hybrid(docs, embed)
+        for key, (name, build) in methods.items():
             index = build(docs)
             found[key] = [cost(index, q["question"], q["doc"], q["spans"], args.chars) is not None for q in questions]
-            print(f"{name:34s} {sum(found[key]):5d} of {len(questions)}  {100 * sum(found[key]) / len(questions):5.1f}%")
-        best = max((k for k in METHODS if k != "chunklab"), key=lambda k: sum(found[k]))
+            print(f"{name:{62 if args.embed else 41}s} {sum(found[key]):5d} of {len(questions)}  {100 * sum(found[key]) / len(questions):5.1f}%")
+        best = max((k for k in methods if k not in ("chunklab", "hybrid")), key=lambda k: sum(found[k]))
         units = [q["doc"] for q in questions]
         if len(set(units)) < 10:
             units = range(len(questions))
-        gain, low, high = gain_interval(found[best], found["chunklab"], units)
+        gain, low, high = gain_interval(found[best], found[ours], units)
         verdict = "a clear gain" if low > 0 else "a clear loss: use the other method" if high < 0 else "too close to call with these questions"
-        print(f"\nChunkLab against {METHODS[best][0]}: {gain:+.1f} points (95% range {low:+.1f} to {high:+.1f}), {verdict}.")
+        print(f"\n{methods[ours][0]} against {methods[best][0]}: {gain:+.1f} points (95% range {low:+.1f} to {high:+.1f}), {verdict}.")
 
 
 if __name__ == "__main__":

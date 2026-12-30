@@ -4,6 +4,7 @@
   python3 scripts/evaluate.py dev      collections used to build the method
   python3 scripts/evaluate.py final    collections scored once, after PLAN.md
   python3 scripts/evaluate.py check    the fast scorer gives the same results as chunklab.py
+  python3 scripts/evaluate.py overlap  find final pages that are also development pages
   python3 scripts/evaluate.py report   tables and intervals from the saved lines
   python3 scripts/evaluate.py depth    is the gain only near the top of a page? (added after the final test)
 """
@@ -25,9 +26,12 @@ from scripts.corpora import CORPORA, load  # noqa: E402
 
 OUT = ROOT / "data" / "runs"
 BUDGETS = (1000, 2000, 5000)
+OVERLAP = OUT / "final-overlap.json"
 PARTS = ("title", "headings", "section", "page", "opening")
+RIVALS = ("recursive", "recursive-title", "recursive-page")
 METHODS = {key: build for key, (_, build) in lab.METHODS.items()}
 METHODS |= {f"without {part}": partial(lab.ChunkLab, off=frozenset({part})) for part in PARTS}
+METHODS["blocks + fading page"] = lambda docs: lab.Blocks(docs, lab.structural_chunks, True, 1, True)  # weight 1 did best on development
 METHODS |= {f"passage {size}": partial(lab.ChunkLab, passage=size, section=3 * size) for size in (200, 500)}
 
 
@@ -54,7 +58,12 @@ def top(scores: np.ndarray, limit: int) -> list[int]:
 
 def fast_rank(self, query: str, limit: int = 600) -> list[int]:
     if isinstance(self, lab.Blocks):
-        return top(self.index.scores(query), limit)
+        score = self.index.scores(query)
+        if self.page:
+            if not hasattr(self, "arrays"):
+                self.arrays = np.array([p[0] for p in self.pieces]), np.array([1 / (1 + p[1] / lab.OPENING_CHARS) if self.fade else 1 for p in self.pieces])
+            score = score + self.weight * self.arrays[1] * self.page.scores(query)[self.arrays[0]]
+        return top(score, limit)
     if not hasattr(self, "arrays"):
         self.arrays = (*np.array(self.groups).T, np.array([1 / (1 + p[1] / lab.OPENING_CHARS) for p in self.pieces]))
     group, doc, fade = self.arrays
@@ -94,10 +103,46 @@ def job(task: tuple[str, str]) -> dict:
             "units": [q["doc"] for q in corpus["questions"]], "cost": run(corpus, METHODS[method])}
 
 
-def saved(part: str) -> dict:
-    path = OUT / f"{part}.jsonl"
-    rows = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
-    return {(r["corpus"], r["method"]): r for r in rows}
+def overlap() -> None:
+    """List every final page that shares at least half of its 8-word sequences with one development page, or the other way round."""
+    def grams(doc: dict) -> set:
+        words = lab.tokenize(doc["text"])
+        return {hash(tuple(words[i:i + 8])) for i in range(len(words) - 7)}
+
+    size, where, out = [], {}, {}
+    for name in [n for n in CORPORA if n.endswith("-dev")]:
+        for doc in load(name)["docs"]:
+            for g in (found := grams(doc)):
+                where.setdefault(g, []).append(len(size))
+            size.append(len(found))
+    for name in [n for n in CORPORA if n.endswith("-final")]:
+        corpus, out[name] = load(name), {}
+        for doc in corpus["docs"]:
+            mine, shared = grams(doc), {}
+            for g in mine:
+                for i in where.get(g, ()):
+                    shared[i] = shared.get(i, 0) + 1
+            most = max((n / min(len(mine), size[i]) for i, n in shared.items()), default=0)
+            if most >= 0.5:
+                out[name][doc["id"]] = round(most, 2)
+        asked = sum(q["doc"] in out[name] for q in corpus["questions"])
+        print(f"{name}: {len(out[name])} of {len(corpus['docs'])} pages, {asked} of {len(corpus['questions'])} questions")
+    OVERLAP.write_text(json.dumps(out, indent=1) + "\n")
+
+
+def seen_pages(name: str) -> dict:
+    return json.loads(OVERLAP.read_text()).get(name, {}) if OVERLAP.exists() else {}
+
+
+def saved(part: str, everything: bool = False) -> dict:
+    """The saved lines. Questions on final pages that are also development pages are not counted."""
+    path, out = OUT / f"{part}.jsonl", {}
+    for line in path.read_text().splitlines() if path.exists() else ():
+        r = json.loads(line)
+        skip = {} if everything else seen_pages(r["corpus"])
+        keep = [i for i, unit in enumerate(r["units"]) if unit not in skip]
+        out[r["corpus"], r["method"]] = r | {k: [r[k][i] for i in keep] for k in ("questions", "units", "cost")}
+    return out
 
 
 def share(costs: list, budget: int) -> float:
@@ -162,11 +207,11 @@ def report(part: str) -> None:
         cells = [[share(rows[n, method]["cost"], b) for b in BUDGETS] for n in names]
         cells.append([sum(c[i] for c in cells) / len(cells) for i in range(3)])
         print(f"{method:22s}" + "".join("  %5.1f %5.1f %5.1f" % tuple(c) for c in cells))
-    for old in ("recursive", "recursive-title"):
+    for old in RIVALS:
         for budget in BUDGETS:
             if all((n, m) in rows for n in names for m in (old, "chunklab")):
                 print("chunklab - %-16s at %5d: %+.1f points, 95%% interval %+.1f to %+.1f" % (old, budget, *mean_gain(rows, names, old, "chunklab", budget)))
-    for off in [m for m in METHODS if m.startswith("without")]:
+    for off in [m for m in METHODS if m.startswith("without")] + ["blocks + fading page"]:
         print("chunklab - %-16s at  5000: %+.1f points, 95%% interval %+.1f to %+.1f" % (off, *mean_gain(rows, names, off, "chunklab", 5000)))
     for labelled in (30, 100):
         gains = [chooser(rows, n, labelled) for n in names if (n, "chunklab") in rows]
@@ -176,7 +221,7 @@ def report(part: str) -> None:
     print(f"\n{part}, 100 documents per collection, {sum(len(rows[n, 'hybrid chunklab']['cost']) for n in names)} questions: mean share found")
     for method in dict.fromkeys(m for _, m in rows):
         print(f"{method:24s}" + "".join(f"{mean_share(rows, names, method, b):7.1f}" for b in BUDGETS))
-    for old in ("hybrid recursive-title", "dense recursive-title", "dense recursive", "bm25 chunklab"):
+    for old in ("hybrid recursive-page", "hybrid recursive-title", "dense recursive-title", "dense recursive", "bm25 chunklab"):
         for budget in BUDGETS:
             print("hybrid chunklab - %-22s at %5d: %+.1f points, 95%% interval %+.1f to %+.1f" % (old, budget, *mean_gain(rows, names, old, "hybrid chunklab", budget)))
 
@@ -195,18 +240,20 @@ def depth() -> None:
     sizes = (500, 1000, 2500, 5000)
     for name in names:
         corpus = load(name)
+        corpus["questions"] = [q for q in corpus["questions"] if q["doc"] not in seen_pages(name)]
         for size in sizes:
             rows[name, f"page start {size}"] = {"cost": run(corpus, partial(PageStart, size=size))}
+        assert [q["id"] for q in corpus["questions"]] == rows[name, "chunklab"]["questions"]
         deep = [min(s for s, _ in q["spans"]) >= 2000 for q in corpus["questions"]]
         for part, wanted in zip(parts, (False, True)):
-            for method in ("recursive", "recursive-title", "chunklab"):
+            for method in (*RIVALS, "chunklab"):
                 row = rows[name, method]
                 part[name, method] = {k: [v for v, d in zip(row[k], deep) if d == wanted] for k in ("questions", "units", "cost")}
     for size in sizes:
         print(f"whole pages, first {size} characters of each: {mean_share(rows, names, f'page start {size}'):.1f}%")
     for label, part in zip(("answer in the first 2,000 characters", "answer deeper in the document"), parts):
         print(f"{label}: chunklab {mean_share(part, names, 'chunklab'):.1f}%")
-        for old in ("recursive", "recursive-title"):
+        for old in RIVALS:
             print("  against %-16s %+.1f points, 95%% interval %+.1f to %+.1f" % (old, *mean_gain(part, names, old, "chunklab", 5000)))
 
 
@@ -216,7 +263,14 @@ def main() -> None:
         for name in ("dev", "final"):
             if saved(name):
                 report(name)
+        rows = saved("final", everything=True)
+        names = [n for n in CORPORA if (n, "chunklab") in rows]
+        print("\nwith the pages that are also in development:", *(f"{m} {mean_share(rows, names, m):.1f}%" for m in (*RIVALS, "chunklab")))
+        for old in RIVALS:
+            print("chunklab - %-16s at  5000: %+.1f points, 95%% interval %+.1f to %+.1f" % (old, *mean_gain(rows, names, old, "chunklab", 5000)))
         return
+    if part == "overlap":
+        return overlap()
     if part == "depth":
         return depth()
     if part == "check":

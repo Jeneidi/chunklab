@@ -107,10 +107,21 @@ def by_meaning(docs: list[dict], ours, embed: Embedder) -> Dense:
     return Dense(docs, ours.pieces, embed(labels), embed)
 
 
-def hybrid(docs: list[dict]) -> Hybrid:
+def titled_blocks(docs: list[dict], blocks, embed: Embedder) -> Dense:
+    """Ordinary blocks, each embedded with its page title."""
+    return Dense(docs, blocks.pieces, embed([docs[d]["title"] + "\n" + docs[d]["text"][s:e] for d, s, e in blocks.pieces]), embed)
+
+
+def hybrid(docs: list[dict], embed: Embedder | None = None) -> Hybrid:
     """What `chunklab.py search --embed` uses: the "hybrid chunklab" row."""
     ours = lab.ChunkLab(docs)
-    return Hybrid(ours, by_meaning(docs, ours, Embedder()))
+    return Hybrid(ours, by_meaning(docs, ours, embed or Embedder()))
+
+
+def hybrid_rival(docs: list[dict], embed: Embedder) -> Hybrid:
+    """The "hybrid recursive-page" row, for `chunklab.py test --embed`."""
+    blocks = lab.METHODS["recursive-page"][1](docs)
+    return Hybrid(blocks, titled_blocks(docs, blocks, embed))
 
 
 def indexes(docs: list[dict], embed: Embedder):
@@ -122,9 +133,10 @@ def indexes(docs: list[dict], embed: Embedder):
     yield "bm25 chunklab", ours
     body = [text[d][s:e] for d, s, e in plain.pieces]
     yield "dense recursive", Dense(docs, plain.pieces, embed(body), embed)
-    dense = Dense(docs, plain.pieces, embed([docs[p[0]]["title"] + "\n" + b for p, b in zip(plain.pieces, body)]), embed)
+    dense = titled_blocks(docs, titled, embed)
     yield "dense recursive-title", dense
     yield "hybrid recursive-title", Hybrid(titled, dense)
+    yield "hybrid recursive-page", Hybrid(lab.METHODS["recursive-page"][1](docs), dense)
     cuts = [(d, c["start"], c["end"]) for d in range(len(docs)) for c in semantic(text[d], embed)]
     yield "dense semantic", Dense(docs, cuts, embed([text[d][s:e] for d, s, e in cuts]), embed)
     by: dict = {}

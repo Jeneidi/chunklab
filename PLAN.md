@@ -55,6 +55,17 @@ The method, the rivals, the data and the win rule did not change.
 - In the reading test the model declined one COVID-QA question on safety grounds. The question is left out for all three methods, and it was not asked again.
 - The embedding settings were checked on SQuAD dev only. The other development sets were not run with embeddings.
 
+## Second round, written and committed before its new measurements
+
+An outside reviewer reproduced the main numbers and found two wrong claims. The method stays exactly as frozen.
+
+1. **Some final pages were also development pages.** `evaluate.py overlap` lists every final page that shares at least half of its 8-word sequences with a development page, in either direction: 59 of 1,893 pages (47 Doc2Dial, 9 Natural Questions, 3 SQuAD), with 165 of 3,899 questions. From now on no published number counts a question about these pages. They stay in the searched collection. The old total, with them, is shown once.
+2. **The reading test was graded once, and the grades were noisy.** The reviewer graded the same replies again four times. The lead over paragraph-first + title fell from +6.3 to between +2.0 and +2.6, never clear. New test: up to 150 questions per collection that the first reading test did not ask, one per document, no overlapping pages. Claude Haiku 5.5 answers, then grades each distinct reply five times in different random orders. The score is the average of the five marks. The range resamples questions and grading passes. On 42 development replies the majority of the five marks agreed with Claude Sonnet 5.6 every time. The first 299 questions are graded again the same way and reported apart. **A win is a range above zero on the new questions. Any other result is published as not clear.**
+3. **A stronger simple rival.** Paragraph-first + title + the BM25 score of the whole page. Page weight 0.5 was the best of 0.25, 0.5, 0.75, 1, 1.5, 2 and 3 on development (73.3, 73.7, 73.6, 73.6, 73.6, 73.2, 72.7%). The reviewer had already scored this rival on the final sets (72.6% on all questions), so we knew it was stronger before adding it. It is now the rival next to every headline, also in the reading test and, joined with embeddings, in the embedding test.
+4. One more part test: ChunkLab's fading page score on ordinary blocks (weight 1, the best of the same list on development). It shows what the small passages and sections add.
+
+Spend cap: $10 at list price for the whole project, running calls included.
+
 ## Result
 
 Won. 80.4% against 71.1% for the simple rival (+9.3 points, 95% range +7.9 to +10.7) and 68.9% for the old winner (+11.6, +10.1 to +13.1). Two of the side tests did not go our way: the chooser was worse than the fixed method, and for answers deep in a document the lead over the simple rival is not clear. Model calls cost about $2.90 at list price for the whole project.
