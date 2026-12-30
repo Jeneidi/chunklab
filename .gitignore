@@ -6,3 +6,4 @@ __pycache__/
 .vercel
 data/squad-dev-v1.1.json
 data/embeddings-cache.json
+data/cache/
