@@ -31,7 +31,11 @@ th[aria-sort="ascending"] button::after { content: " \2191"; }
 th[aria-sort="descending"] button::after { content: " \2193"; }
 tbody tr.winner td { background: var(--field); font-weight: 750; }
 tbody tr.winner td:first-child::after { content: "Best"; margin-left: 0.6rem; padding: 0.2em 0.45em 0.15em; background: var(--ink); color: var(--field); font-size: 1.0625rem; font-stretch: 68%; font-weight: 800; line-height: 1; text-transform: uppercase; }
-.table-note { margin-top: 1rem; }
+.table-note { max-width: 60em; margin-top: 1rem; }
+.small-table { min-width: 0; }
+.small-table td:first-child, .small-table th:first-child { white-space: normal; }
+.plain-table small { display: block; font-size: 0.9375rem; font-weight: 400; }
+.plain-table .total td { background: var(--field); font-weight: 750; }
 
 /* Charts */
 .chart-grid { display: grid; gap: 3.5rem; }

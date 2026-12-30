@@ -48,4 +48,13 @@ The 95% interval of the paired gain over the old winner **and** over the simple 
 
 ## Changes after the freeze
 
-None yet.
+The method, the rivals, the data and the win rule did not change.
+
+- `evaluate.py` got a numpy version of the same search, for speed. `evaluate.py check` shows that both give the same result on every question.
+- `evaluate.py depth` was added after the final results were seen. It splits the questions by where the answer sits and adds one more rival, whole pages read from the top. It is a look back, not a planned test.
+- In the reading test the model declined one COVID-QA question on safety grounds. The question is left out for all three methods, and it was not asked again.
+- The embedding settings were checked on SQuAD dev only. The other development sets were not run with embeddings.
+
+## Result
+
+Won. 80.4% against 71.1% for the simple rival (+9.3 points, 95% range +7.9 to +10.7) and 68.9% for the old winner (+11.6, +10.1 to +13.1). Two of the side tests did not go our way: the chooser was worse than the fixed method, and for answers deep in a document the lead over the simple rival is not clear. Model calls cost about $2.90 at list price for the whole project.

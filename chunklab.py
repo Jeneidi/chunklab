@@ -6,6 +6,7 @@
   python3 chunklab.py split  DOCS > passages.jsonl    write the passages for another search engine
 
 Standard library only. No key, no model, nothing leaves your computer.
+`search --embed` adds a local embedding model (pip install -r requirements-benchmark.txt).
 """
 
 from __future__ import annotations
@@ -231,12 +232,17 @@ def gain_interval(old: list[bool], new: list[bool], units: list, draws: int = 10
     return 100 * sum(r[0] for r in rows) / sum(r[1] for r in rows), stats[int(draws * 0.025)], stats[int(draws * 0.975) - 1]
 
 
+def printable(text: str) -> str:
+    """Documents can hold terminal control codes. Show them, never send them."""
+    return "".join(c if c.isprintable() or c in "\n\t" else " " if c.isspace() else ascii(c)[1:-1] for c in text)
+
+
 def load_docs(folder: str) -> list[dict]:
     root = Path(folder)
     files = [root] if root.is_file() else sorted(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in {".md", ".markdown", ".txt"})
     docs = []
     for path in files:
-        text = path.read_text(encoding="utf-8", errors="replace")
+        text = path.read_text(encoding="utf-8-sig", errors="replace")
         if text.strip():
             first = next((names[-1] for _, names in headings(text)[:1]), "")
             docs.append({"id": path.name if root.is_file() else str(path.relative_to(root)), "title": first or path.stem.replace("-", " ").replace("_", " "), "text": text})
@@ -248,7 +254,7 @@ def load_docs(folder: str) -> list[dict]:
 def load_questions(path: str, docs: list[dict]) -> list[dict]:
     """One JSON object per line: {"question": ..., "answer": exact text from the document, "doc": file name (optional)}."""
     out = []
-    for number, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
+    for number, line in enumerate(Path(path).read_text(encoding="utf-8-sig").splitlines(), 1):
         if not line.strip():
             continue
         try:
@@ -274,17 +280,22 @@ def main() -> None:
     parser.add_argument("docs")
     parser.add_argument("query", nargs="?", help="a question for search, a .jsonl file for test")
     parser.add_argument("--chars", type=int, default=BUDGET, help="how much text to return per question (default 5000)")
+    parser.add_argument("--embed", action="store_true", help="search by meaning too, with a model on this computer")
     args = parser.parse_args()
     if args.chars < 1 or args.command != "split" and not args.query:
         parser.error("search needs a question, test needs a questions file, and --chars must be positive")
+    if args.embed and args.command != "search":
+        parser.error("--embed works with search only")
     docs = load_docs(args.docs)
     if args.command == "split":
         for doc in docs:
             for p in split(doc["text"], doc["title"]):
-                print(json.dumps({"doc": doc["id"], **p, "text": doc["text"][p["start"]:p["end"]]}, ensure_ascii=False))
+                print(json.dumps({"doc": doc["id"], **p, "text": doc["text"][p["start"]:p["end"]]}))
     elif args.command == "search":
-        for d, s, e in read(ChunkLab(docs), args.query, args.chars):
-            print(f"--- {docs[d]['id']} [{s}-{e}]\n{docs[d]['text'][s:e].strip()}\n")
+        if args.embed:
+            from scripts.embeddings import hybrid
+        for d, s, e in read((hybrid if args.embed else ChunkLab)(docs), args.query, args.chars):
+            print(printable(f"--- {docs[d]['id']} [{s}-{e}]\n{docs[d]['text'][s:e].strip()}\n"))
     else:
         questions = load_questions(args.query, docs)
         found = {}

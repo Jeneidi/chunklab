@@ -1,12 +1,110 @@
 # ChunkLab
 
-Where should you split a document for keyword search? ChunkLab compares eight methods and checks whether BM25 returns the passage containing each answer.
-With 5,000 characters per question, **paragraph-first splitting found 733 of 800 answers**. Fixed 500-character blocks with 25% overlap came second with **720**.
-This measures retrieval on one SQuAD sample. It does not test whether a model can answer the questions.
+Search a folder of documents and get more of the answers in the same amount of text. One command, standard library only, no key and no model.
+
+**On 3,899 questions from six public collections, ChunkLab put the marked answer inside the first 5,000 characters 80.4% of the time.** The strongest simple rival, paragraph-first blocks with the page title added, reached 71.1%. The winner of this project's first version reached 68.9%.
+
+```bash
+python3 chunklab.py search my-docs "how many holidays carry over?"
+python3 chunklab.py test   my-docs questions.jsonl      # is it better on YOUR documents?
+python3 chunklab.py split  my-docs > passages.jsonl     # use the passages in another search engine
+```
+
+`my-docs` holds `.md` and `.txt` files. `questions.jsonl` has one `{"question": "...", "answer": "exact words from the document"}` per line. `test` compares six methods on your files and says when the result is too close to call.
 
 ## Results
 
-Each method searched the same 40 Wikipedia articles. The first score counts questions where the returned text included a complete annotated answer at its original position. The other scores use whole chunks at fixed ranks, so the amount of text varies.
+Share of questions whose full marked answer is in the first 5,000 characters returned. Every method uses the same BM25 formula, the same questions and the same reading rule. The method was fixed and [the plan](PLAN.md) committed before these collections were scored. The gain column has a 95% range that resamples whole documents.
+
+| Collection | Documents / questions | Fixed 500 | Paragraph-first | Paragraph-first + title | ChunkLab | Gain over paragraph-first + title |
+|---|---:|---:|---:|---:|---:|---:|
+| SQuAD: Wikipedia articles | 400 / 800 | 79.6% | 82.5% | 84.4% | **88.0%** | +3.6 (+1.6 to +5.7) |
+| Natural Questions: Google searches, Wikipedia pages | 379 / 379 | 45.4% | 52.8% | 59.9% | **78.9%** | +19.0 (+14.8 to +23.5) |
+| Doc2Dial: US government web pages | 247 / 800 | 63.8% | 67.5% | 69.8% | **78.8%** | +9.0 (+5.4 to +12.7) |
+| Qasper: language research papers | 400 / 800 | 62.6% | 67.6% | 66.9% | **71.0%** | +4.1 (+1.5 to +6.8) |
+| COVID-QA: coronavirus papers, new source | 147 / 800 | 63.4% | 74.6% | 75.4% | **76.6%** | +1.2 (-1.1 to +3.8) |
+| TyDi QA: Wikipedia pages, new source | 320 / 320 | 65.9% | 68.1% | 70.6% | **89.4%** | +18.8 (+14.1 to +23.8) |
+| **Mean of the six** | 1,893 / 3,899 | 63.4% | 68.9% | 71.1% | **80.4%** | **+9.3 (+7.9 to +10.7)** |
+
+- Against paragraph-first + title: +9.3 points (95% range +7.9 to +10.7).
+- Against paragraph-first, the old winner: +11.6 points (95% range +10.1 to +13.1).
+- With only 1,000 characters: ChunkLab 57.1%, paragraph-first + title 46.1%, paragraph-first 44.0%.
+
+**Where the gain comes from.** Most of it is on answers near the top of a page. When the answer starts in the first 2,000 characters, ChunkLab leads paragraph-first + title by 17.0 points (13.7 to 20.3). For answers deeper in the document the lead is 1.4 points, and the range (-0.9 to +3.6) includes zero. Just reading the best pages from the top is not enough: that finds 42.0%. On COVID-QA the gain is not clear either. We added this breakdown after seeing the final results.
+
+### With embeddings
+
+If you can run a small model, use both. `search --embed` joins ChunkLab with [nomic-embed-text-v1.5](https://huggingface.co/nomic-ai/nomic-embed-text-v1.5) on your computer. Tested on the same six sources, 100 documents each, 2,507 questions:
+
+| Method | 1,000 characters | 5,000 characters |
+|---|---:|---:|
+| Late chunking | 41.7% | 69.4% |
+| Paragraph-first + title, BM25 | 48.5% | 74.4% |
+| Semantic splitting | 60.3% | 81.9% |
+| ChunkLab, BM25 only | 58.6% | 83.3% |
+| Paragraph-first, embeddings | 63.0% | 84.2% |
+| Paragraph-first + title, embeddings | 60.4% | 85.4% |
+| Paragraph-first + title, embeddings and BM25 | 58.9% | 85.6% |
+| **ChunkLab, embeddings and BM25** (`--embed`) | **68.7%** | **90.2%** |
+
+The last row beats the row above it by 4.6 points (2.8 to 6.6). Plain embedding search and ChunkLab without a model are about level at 5,000 characters, and plain embeddings are better at 1,000. Late chunking averages word vectors after the model reads up to 2,000 tokens at once. It did badly on long pages with this model.
+
+### Do better passages give better answers?
+
+Claude Haiku 5.5 answered 299 questions from the 5,000 characters of each method. A second pass graded the replies without seeing the method. ChunkLab 73.2% correct, paragraph-first + title 66.9%, paragraph-first 64.6%. The lead over paragraph-first + title is 6.3 points (1.6 to 11.3). One more question is left out because the model declined to answer it.
+
+## How it works
+
+1. **Small passages inside sections.** Whole paragraphs are packed into passages of up to 300 characters, inside sections of up to 900. A heading starts a new piece.
+2. **Each passage knows where it came from.** The page title and heading path are searched with it. They are not returned as text.
+3. **Three scores are added.** Passage + 0.7 x section + 1.5 x page. The page score fades with distance from the top, because the start of a page says what the page is about.
+4. **Nothing is read twice.** Text already returned is not returned or counted again.
+
+What each part adds, measured by taking it out of the full method:
+
+| Removed | Points lost (95% range) |
+|---|---:|
+| Page score | 7.3 (6.1 to 8.5) |
+| Only the fade with distance | 6.1 (5.0 to 7.4) |
+| Section score | 3.0 (2.2 to 3.9) |
+| Page title | 1.7 (1.2 to 2.3) |
+| Headings | 0.8 (0.3 to 1.3) |
+
+**What did not work.** Picking the best method per collection from labelled questions was worse than always using ChunkLab: 1.3 points worse with 30 questions, 0.4 worse with 100.
+
+## Limits
+
+- English text only. The keyword search does not match word forms ("holiday" and "holidays").
+- An answer counts only where an annotator marked it. Other correct passages get no credit.
+- SQuAD, Natural Questions, Doc2Dial and Qasper were also used to build the method, with different documents. No choice used COVID-QA or TyDi QA.
+- Qasper questions search one paper at a time. The others search the whole collection, at most 400 documents.
+- In a folder with one document there is no page score, so expect a smaller gain.
+
+## Reproduce
+
+The checks need Python 3.10+ and Node.js 20+, no packages and no downloads.
+
+```bash
+python3 -B -m unittest discover -s tests
+python3 scripts/evaluate.py report          # every table above, from the saved results
+node app.js --selftest && node --test tests/live.test.js
+```
+
+To score everything again (about 700 MB of public data, checked by SHA-256):
+
+```bash
+pip install -r requirements-benchmark.txt
+python3 scripts/evaluate.py final           # keeps finished lines in data/runs/final.jsonl
+python3 scripts/evaluate.py depth           # near the top or deeper in the page
+python3 scripts/embeddings.py final
+python3 scripts/reader.py final 50          # needs the claude command, about $3 at list price
+```
+
+Delete a file in `data/runs/` first to run it from zero.
+
+## The first benchmark
+
+Version one compared eight ways to split the same 40 Wikipedia articles, with 800 questions. Paragraph-first (Recursive) found 733 answers in 5,000 characters. Fixed 500 with 25% overlap came second with 720. The [site](https://chunklab.mjeneidi.com) lets you explore these results. This version counts repeated text again and needs the answer inside one piece, so its numbers are lower than the ones above.
 
 | Strategy | Hits in 5,000 chars | R@1 | R@3 | R@5 | R@10 | MRR@10 | nDCG@10 | Est. tokens at 10 | Est. tokens to >90% |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -19,72 +117,8 @@ Each method searched the same 40 Wikipedia articles. The first score counts ques
 | Semantic (TF-IDF proxy) | 689 | 0.61 | 0.74625 | 0.8 | 0.84125 | 0.6891 | 0.7167 | 894 | n/a |
 | Fixed 1000 | 694 | 0.69 | 0.82875 | 0.8675 | 0.91 | 0.7685 | 0.7999 | 2495 | 2495 |
 
-**Why the limit matters.** At ten chunks, Fixed 1000 led with 91% versus 84.125% for the TF-IDF splitter. It returned about 2,495 estimated tokens per question versus 894. With the same 5,000 characters, the two found 694 and 689 answers respectively. The recursive splitter led under that limit.
+Rebuild it with `python3 scripts/build_benchmark.py`. R@k is the share of questions answered by the first k pieces. Token counts are estimates (UTF-8 bytes / 4). "n/a" means the method never passed 90% in 1, 3, 5 or 10 pieces. The optional live test on the site sends your text to OpenAI with your own key.
 
-The table rounds MRR and nDCG to four decimal places and token estimates to whole numbers. [Full results](data/results.json) include the unrounded scores. Token estimates use `ceil(UTF-8 bytes / 4)` per chunk. Equal character counts do not guarantee equal token counts.
+## Data and licences
 
-## How it works
-
-Seed `20260729` selects 40 articles and 800 questions from the [SQuAD v1.1 development set](https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v1.1.json). The builder joins paragraphs with two newlines and checks the annotated offsets against the source text. It indexes only article text. BM25 ranks chunks using only the question.
-
-1. Fixed 500 characters, no overlap.
-2. Fixed 500 characters, 50-character overlap.
-3. Fixed 500 characters, 125-character overlap.
-4. Recursive (paragraph-first) searches the second half of each 500-character block for a paragraph break, then a sentence break, then a space or newline. Otherwise it cuts at 500.
-5. Sentence window indexes one sentence and returns up to two neighbors on each side.
-6. Parent document indexes 250-character blocks and returns their 1,000-character parents.
-7. Semantic (TF-IDF proxy) splits at the 80th percentile of adjacent-sentence TF-IDF cosine distance, with a 500-character ceiling.
-8. Fixed 1,000 characters, no overlap.
-
-## Scoring
-
-The builder scores each distinct query term once. It lowercases alphanumeric terms without stemming and uses BM25 with `k1=1.2` and `b=0.75`. It drops zero scores and breaks ties by index order.
-
-```text
-IDF(t) = log(1 + (N - df(t) + 0.5) / (df(t) + 0.5))
-score(q, d) = sum IDF(t) * tf(t,d) * (k1 + 1)
-                   / (tf(t,d) + k1 * (1 - b + b * |d| / avgdl))
-```
-
-TF-IDF uses raw term counts and smoothed inverse document frequency within each article. A large change in vocabulary can signal a topic boundary. The sentence rule can split abbreviations. No embeddings are used in this run.
-
-- **Hits in 5,000 characters** determine the highlighted row. Read chunks in rank order, counting overlap again. Clip the last chunk to fit. One chunk must contain an entire annotated span. Identical passages at the same offsets count once. Higher nDCG@10 breaks ties.
-- **R@k** is the share of questions with a hit in the first k whole chunks. **MRR@10** averages the reciprocal rank of the first hit, with zero for misses.
-- **nDCG@10** rewards early hits relative to an ideal ranking of distinct relevant passages. Overlapping windows can create several relevant passages for one answer, so the ideal ranking varies by method.
-- **Tokens to >90%** averages the total tokens returned at the first tested rank (1, 3, 5 or 10) where the hit rate exceeds 90%. A method that never clears it gets `n/a`.
-
-## Reproduce
-
-Run the checks locally with Python 3.10+ and Node.js 20+. They need no dataset download, packages or API key.
-
-```bash
-python3 -B scripts/build_benchmark.py --selftest
-node app.js --selftest
-python3 -B -m unittest discover -s tests
-node --test tests/live.test.js
-```
-
-To rebuild and view the site, run the following commands and open http://localhost:8000.
-
-```bash
-python3 scripts/build_benchmark.py
-python3 -m http.server 8000
-```
-
-The builder downloads SQuAD into the ignored `data/squad-dev-v1.1.json` cache if absent. It uses the optional tokenizer in `requirements.txt` when installed. Leave it uninstalled to reproduce these estimates.
-
-[Raw rankings](data/rankings.json) store question IDs, answer spans and the returned chunks for each method. Each chunk row holds the zero-based article index, start, exclusive end and token count. Each entry in `orders` lists chunk indices for the corresponding question, through both rank ten and the character limit. [Metadata](data/meta.json) records the settings. [Examples](data/examples.json) include top-five misses and boundaries computed on excerpts.
-
-## Optional live search
-
-The browser sends your document chunks and questions to OpenAI for embeddings. Charges may apply. It keeps the key in tab session storage when available. Use Forget key to clear it.
-
-Live search ranks by embedding similarity and checks normalized answer strings in a single document. Common strings can match unrelated passages. Short documents can fit entirely in ten results. Live scores have no shared character limit and are separate from the BM25 comparison.
-
-## Limits
-
-This is one deterministic sample of English Wikipedia questions. The check can miss valid passages outside the annotations. It does not measure answer generation, other datasets or variation across samples. The offline tests simulate embedding responses.
-
-## License
-
-Code is MIT. SQuAD data is CC BY-SA 4.0.
+Code is MIT. [SQuAD](https://rajpurkar.github.io/SQuAD-explorer/) CC BY-SA 4.0. [Natural Questions](https://huggingface.co/datasets/google-research-datasets/natural_questions) CC BY-SA 3.0. [Doc2Dial](https://doc2dial.github.io/) CC BY 3.0. [Qasper](https://huggingface.co/datasets/allenai/qasper) CC BY 4.0. [COVID-QA](https://github.com/deepset-ai/COVID-QA) Apache 2.0. [TyDi QA](https://github.com/google-research-datasets/tydiqa) Apache 2.0. The repo stores question numbers, scores, and short questions and answers from the reading test, not the documents.

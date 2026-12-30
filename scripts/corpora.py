@@ -33,6 +33,18 @@ FILES = {
     "covid.json": "https://raw.githubusercontent.com/deepset-ai/COVID-QA/master/data/question-answering/COVID-QA.json",
 }
 
+SHA256 = {
+    "squad-dev.json": "95aa6a52d5d6a735563366753ca50492a658031da74f301ac5238b03966972c9",
+    "squad-train.json": "3527663986b8295af4f7fcdff1ba1ff3f72d07d61a20f487cb238a6ef92fd955",
+    "nq0.parquet": "54d085c361f96b3f0cf13f1192d99bb332942e747ccc629bf96240a10e4fee76",
+    "nq200.parquet": "77725adb57da635cc324487bfd74f7bf5319d777d8ac1c5e3f53405d72607639",
+    "tydi3.parquet": "1a0ab58b585872d023beb40b31c24a042674ccb138fb89553a7b6a58e71c99c1",
+    "d2d.zip": "94499fa5259f69018d2458cb948552e7a05f424711a95a562bb9e816a515dc23",
+    "qasper.tgz": "a28fdf966db827bcee3d873107d6b6669864fb7ca8fbf73a192f5e39191bdb5a",
+    "qasper-test.tgz": "72a52a41193e2838b8074f80ac074b94f956b84886c36a61c58a7df4171bdd72",
+    "covid.json": "291abf17f4bc2bd343838fd8ef5debb6278bbbb61b262db1f1bd58048fff76b9",
+}
+
 
 def fetch(name: str) -> Path:
     path = CACHE / name
@@ -40,10 +52,13 @@ def fetch(name: str) -> Path:
         CACHE.mkdir(parents=True, exist_ok=True)
         print("downloading", name, flush=True)
         request = urllib.request.Request(FILES[name], headers={"User-Agent": "chunklab-benchmark"})
-        part = path.with_suffix(".part")
+        part, seen = path.with_suffix(".part"), hashlib.sha256()
         with urllib.request.urlopen(request) as response, part.open("wb") as out:
             while block := response.read(1 << 20):
+                seen.update(block)
                 out.write(block)
+        if seen.hexdigest() != SHA256[name]:
+            raise SystemExit(f"{name} is not the file this benchmark was scored on")
         part.rename(path)
     return path
 

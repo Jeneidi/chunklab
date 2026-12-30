@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ChunkLab | Finding answers with keyword search</title>
-  <meta name="description" content="Compare 8 ways to split documents for keyword search. See which finds the most answers within 5,000 characters.">
+  <title>ChunkLab | More answers in the same amount of text</title>
+  <meta name="description" content="Search a folder of documents and find more of the answers in the same amount of text. 80.4% found against 71.1% for the strongest simple rival, on 3,899 questions.">
   <meta name="theme-color" content="#FFB81C">
   <meta name="color-scheme" content="light">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23FFB81C'/%3E%3Cg transform='translate(4 4) scale(.667)' fill='none' stroke='%23111' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z'/%3E%3Cpath d='m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65'/%3E%3Cpath d='m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65'/%3E%3C/g%3E%3C/svg%3E">
@@ -24,9 +24,9 @@
       </a>
       <nav class="desk-nav" aria-label="Sections">
         <ul class="nav-links">
-          <li><a href="#leaderboard">Results</a></li>
-          <li><a href="#analysis">Analysis</a></li>
-          <li><a href="#live">Try it</a></li>
+          <li><a href="#results">Results</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#leaderboard">First test</a></li>
           <li><a href="#technical">Technical details</a></li>
         </ul>
       </nav>
@@ -35,20 +35,20 @@
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
           <span>GitHub</span>
         </a>
-        <a class="btn btn-primary header-cta" href="#live">Try your text</a>
+        <a class="btn btn-primary header-cta" href="#use">Use it</a>
         <button type="button" class="menu-btn" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span><span></span><span></span></button>
       </div>
     </div>
     <div class="mobile-nav" id="mobile-menu">
       <div class="mobile-nav-inner">
         <ul class="mobile-nav-links">
-          <li><a href="#leaderboard">Results</a></li>
-          <li><a href="#analysis">Analysis</a></li>
-          <li><a href="#live">Try it</a></li>
+          <li><a href="#results">Results</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#leaderboard">First test</a></li>
           <li><a href="#technical">Technical details</a></li>
           <li><a href="https://github.com/Jeneidi/chunklab" target="_blank" rel="noopener">GitHub</a></li>
         </ul>
-        <a class="btn btn-primary mobile-nav-cta" href="#live">Try your text</a>
+        <a class="btn btn-primary mobile-nav-cta" href="#use">Use it</a>
       </div>
     </div>
   </header>
@@ -61,10 +61,10 @@
         <span class="line"><span>split the</span></span>
         <span class="line"><span>text?</span></span>
       </h1>
-      <p class="lead hero-sub">A search result can cut an answer in half. ChunkLab compares eight ways to divide 40 articles into passages so readers can find complete answers.</p>
+      <p class="lead hero-sub">ChunkLab searches your documents and finds more of the answers in the same amount of text. With 5,000 characters per question it found 80.4%. The strongest simple rival found 71.1%.</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#leaderboard">See the scorecard</a>
-        <a class="btn btn-ghost" href="#live">Try your own text</a>
+        <a class="btn btn-primary" href="#results">See the results</a>
+        <a class="btn btn-ghost" href="#use">Use it on your files</a>
       </div>
       </div>
 <svg class="hero-scene scene" viewBox="0 0 800 640" aria-hidden="true">
@@ -88,12 +88,108 @@
 
     </section>
 
+    <section id="results" class="section band" aria-labelledby="results-title">
+      <div class="wrap">
+        <h2 id="results-title" class="h2">Answers found in 5,000 characters</h2>
+        <div class="stats" aria-label="Main result">
+          <div class="stat"><b>80.4%</b><span>ChunkLab</span></div>
+          <div class="stat"><b>71.1%</b><span>strongest simple rival: paragraph blocks with the page title added</span></div>
+          <div class="stat"><b>68.9%</b><span>paragraph blocks, the winner of our first test</span></div>
+          <div class="stat"><b>3,899</b><span>questions from six public collections, scored after the method was fixed</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" aria-labelledby="collections-title">
+      <div class="section-head">
+        <div>
+          <h2 id="collections-title" class="h2">Six collections, one method</h2>
+        </div>
+        <p>All methods use the same keyword formula and the same questions. Gain means points over paragraph blocks + title, with the 95% range. On COVID-QA the gain is not clear.</p>
+      </div>
+      <div class="table-shell" tabindex="0" role="region" aria-label="Scrollable results for six collections">
+        <table class="plain-table" id="collections-table">
+          <thead>
+            <tr><th scope="col">Collection</th><th scope="col">ChunkLab</th><th scope="col">Paragraph + title</th><th scope="col">Gain (95% range)</th><th scope="col">Paragraph</th><th scope="col">Fixed 500</th><th scope="col">Documents / questions</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>SQuAD<small>Wikipedia articles</small></td><td>88.0%</td><td>84.4%</td><td>+3.6 (+1.6 to +5.7)</td><td>82.5%</td><td>79.6%</td><td>400 / 800</td></tr>
+            <tr><td>Natural Questions<small>Google searches, Wikipedia pages</small></td><td>78.9%</td><td>59.9%</td><td>+19.0 (+14.8 to +23.5)</td><td>52.8%</td><td>45.4%</td><td>379 / 379</td></tr>
+            <tr><td>Doc2Dial<small>US government web pages</small></td><td>78.8%</td><td>69.8%</td><td>+9.0 (+5.4 to +12.7)</td><td>67.5%</td><td>63.8%</td><td>247 / 800</td></tr>
+            <tr><td>Qasper<small>language research papers</small></td><td>71.0%</td><td>66.9%</td><td>+4.1 (+1.5 to +6.8)</td><td>67.6%</td><td>62.6%</td><td>400 / 800</td></tr>
+            <tr><td>COVID-QA<small>coronavirus papers, new source</small></td><td>76.6%</td><td>75.4%</td><td>+1.2 (-1.1 to +3.8)</td><td>74.6%</td><td>63.4%</td><td>147 / 800</td></tr>
+            <tr><td>TyDi QA<small>Wikipedia pages, new source</small></td><td>89.4%</td><td>70.6%</td><td>+18.8 (+14.1 to +23.8)</td><td>68.1%</td><td>65.9%</td><td>320 / 320</td></tr>
+            <tr class="total"><td>Mean of the six</td><td>80.4%</td><td>71.1%</td><td>+9.3 (+7.9 to +10.7)</td><td>68.9%</td><td>63.4%</td><td>1,893 / 3,899</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Most of the gain is on answers near the top of a page: 17.0 points when the answer starts in the first 2,000 characters. Deeper in a document the gain is 1.4 points and could be zero (-0.9 to +3.6).</p>
+    </section>
+
+    <section class="section wrap" aria-labelledby="model-title">
+      <div class="section-head">
+        <div>
+          <h2 id="model-title" class="h2">Better still with a small model</h2>
+        </div>
+        <p>Embeddings match meaning, not only words. ChunkLab with a local embedding model beats the same model on paragraph blocks + title by 4.6 points (2.8 to 6.6). These rows use 100 documents per collection and 2,507 questions.</p>
+      </div>
+      <div class="table-shell" tabindex="0" role="region" aria-label="Scrollable results with an embedding model">
+        <table class="plain-table small-table">
+          <thead>
+            <tr><th scope="col">Method</th><th scope="col">1,000 characters</th><th scope="col">5,000 characters</th></tr>
+          </thead>
+          <tbody>
+            <tr class="total"><td>ChunkLab, embeddings and keywords</td><td>68.7%</td><td>90.2%</td></tr>
+            <tr><td>Paragraph + title, embeddings and keywords</td><td>58.9%</td><td>85.6%</td></tr>
+            <tr><td>Paragraph + title, embeddings</td><td>60.4%</td><td>85.4%</td></tr>
+            <tr><td>Paragraph, embeddings</td><td>63.0%</td><td>84.2%</td></tr>
+            <tr><td>ChunkLab, keywords only</td><td>58.6%</td><td>83.3%</td></tr>
+            <tr><td>Split where the topic changes, embeddings</td><td>60.3%</td><td>81.9%</td></tr>
+            <tr><td>Paragraph + title, keywords only</td><td>48.5%</td><td>74.4%</td></tr>
+            <tr><td>Late chunking</td><td>41.7%</td><td>69.4%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Reading test: Claude Haiku 5.5 answered 299 questions from the text each keyword method found. It got 73.2% right with ChunkLab, 66.9% with paragraph blocks + title and 64.6% with paragraph blocks.</p>
+    </section>
+
+    <section id="how" class="section band" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2 id="how-title" class="h2">How it works</h2>
+          </div>
+          <p>A short passage often leaves out its own subject. “It nests in tall trees” never says which bird. ChunkLab keeps the passage short and searches it together with its title, headings, section and page.</p>
+        </div>
+        <ol class="steps">
+          <li><div><b>Cut small, keep the section</b><p>Whole paragraphs go into passages of up to 300 characters, inside sections of up to 900. A heading starts a new piece.</p></div></li>
+          <li><div><b>Add three scores</b><p>Passage, section and page each get a keyword score. The page score counts most near the top, where a page says what it is about. Taking the page score out costs 7.3 points. Taking the section score out costs 3.0.</p></div></li>
+          <li><div><b>Never read twice</b><p>Text already returned is not returned or counted again.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="use" class="section wrap" aria-labelledby="use-title">
+      <div class="section-head">
+        <div>
+          <h2 id="use-title" class="h2">Use it on your files</h2>
+        </div>
+        <p>Python 3.10 or later, no packages, no key. Your files stay on your computer. The test command compares six methods on your own questions and says when the result is too close to call.</p>
+      </div>
+      <pre class="code" tabindex="0" aria-label="Commands">git clone https://github.com/Jeneidi/chunklab
+cd chunklab
+
+python3 chunklab.py search my-docs "how many holidays carry over?"
+python3 chunklab.py test   my-docs questions.jsonl
+python3 chunklab.py split  my-docs > passages.jsonl</pre>
+    </section>
+
     <section id="leaderboard" class="section wrap" aria-labelledby="leaderboard-title">
       <div class="section-head">
         <div>
-          <h2 id="leaderboard-title" class="h2">Search Scorecard</h2>
+          <h2 id="leaderboard-title" class="h2">The first test: eight ways to split</h2>
         </div>
-        <p>We checked the first 5,000 characters of results for each question. Splitting at paragraph breaks first (Recursive) found 733 of 800 answers. Splitting every 500 characters (Fixed 500) found 688. Select a heading to sort.</p>
+        <p>This is where the project began: 40 Wikipedia articles, 800 questions, a stricter count. Splitting at paragraph breaks first (Recursive) found 733 of 800 answers. Splitting every 500 characters (Fixed 500) found 688. Select a heading to sort.</p>
       </div>
       <div class="table-shell" tabindex="0" aria-label="Scrollable benchmark leaderboard">
         <table id="leaderboard-table">
@@ -115,25 +211,13 @@
         </table>
       </div>
       <p class="table-note">“First 3” shows how often the first 3 results include a marked answer. Higher scores mean the first match or all matches appeared earlier. “n/a” means the method never found over 90% of answers in 1, 3, 5 or 10 results. <span id="token-note"></span></p>
-    </section>
-
-    <section class="section band" aria-labelledby="facts-title">
-      <div class="wrap">
-        <h2 id="facts-title" class="h2">Which split finds the most answers in 5,000 characters per question?</h2>
-        <div class="stats" aria-label="Benchmark highlights">
-          <div class="stat"><b>8</b><span>ways to split text</span></div>
-          <div class="stat"><b>800</b><span>questions with known answers</span></div>
-          <div class="stat"><b id="best-hits">...</b><span id="best-split">Top strategy</span></div>
-          <div class="stat"><b id="next-hits">...</b><span id="next-split">Runner-up</span></div>
-        </div>
-        <dl class="run-meta" aria-label="Benchmark run metadata">
-          <div><dt>Wikipedia questions</dt><dd id="meta-corpus">loading...</dd></div>
-          <div><dt>sample</dt><dd id="meta-sample">loading...</dd></div>
-          <div><dt>Search method</dt><dd id="meta-model">loading...</dd></div>
-          <div><dt>sample number</dt><dd id="meta-seed">loading...</dd></div>
-        </dl>
-        <p id="load-status" class="status" role="status">Loading saved results...</p>
-      </div>
+      <dl class="run-meta" aria-label="Benchmark run metadata">
+        <div><dt>Wikipedia questions</dt><dd id="meta-corpus">loading...</dd></div>
+        <div><dt>sample</dt><dd id="meta-sample">loading...</dd></div>
+        <div><dt>Search method</dt><dd id="meta-model">loading...</dd></div>
+        <div><dt>sample number</dt><dd id="meta-seed">loading...</dd></div>
+      </dl>
+      <p id="load-status" class="status" role="status">Loading saved results...</p>
     </section>
 
     <section id="analysis" class="section band center" aria-labelledby="analysis-title">
@@ -147,11 +231,11 @@
         <div class="chart-grid">
           <figure>
             <figcaption>Share of questions with an answer in the first few results</figcaption>
-            <div class="scroll"><svg id="recall-chart" class="chart" viewBox="0 0 900 380" role="img" aria-label="How often each of 8 methods finds an answer as readers see more results"></svg></div>
+            <div class="scroll" tabindex="0"><svg id="recall-chart" class="chart" viewBox="0 0 900 380" role="img" aria-label="How often each of 8 methods finds an answer as readers see more results"></svg></div>
           </figure>
           <figure>
             <figcaption id="cost-figure-caption">Ranking score and text needed to find over 90% of answers</figcaption>
-            <div class="scroll"><svg id="cost-chart" class="chart" viewBox="0 0 900 380" role="img" aria-label="Ranking score compared with the amount of text needed"></svg></div>
+            <div class="scroll" tabindex="0"><svg id="cost-chart" class="chart" viewBox="0 0 900 380" role="img" aria-label="Ranking score compared with the amount of text needed"></svg></div>
           </figure>
         </div>
       </div>
@@ -266,7 +350,7 @@
         <div>
           <h2 id="method-title" class="h2">Technical details</h2>
         </div>
-        <p>All eight methods use the same questions, articles and BM25 search settings. They vary both the text indexed and the text returned.</p>
+        <p>These notes are about the first test. The plan, limits and full numbers of the new one are in the <a class="inline-link" href="https://github.com/Jeneidi/chunklab#readme" target="_blank" rel="noopener">README</a>.</p>
       </div>
       <div class="split">
         <article>
@@ -286,11 +370,12 @@
         </article>
         <article class="card">
           <h3 class="h3">Limitations</h3>
-          <p>This is one sample of Wikipedia questions. Valid answers outside the labeled spans get no credit. The benchmark measures retrieval. It does not test generated answers or other datasets.</p>
+          <p>The first test is one sample of Wikipedia questions. In both tests, valid answers outside the labeled spans get no credit. All text is English.</p>
         </article>
         <article class="card">
           <h3 class="h3">Reproduce</h3>
-          <pre class="code">python3 scripts/build_benchmark.py
+          <pre class="code">python3 scripts/evaluate.py report
+python3 scripts/build_benchmark.py
 node app.js --selftest</pre>
         </article>
       </div>

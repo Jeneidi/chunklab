@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare with embedding search: plain blocks, semantic splitting, late chunking and hybrids.
 
-Needs `pip install -r requirements-embeddings.txt`. Uses nomic-embed-text-v1.5 on this computer.
+Needs `pip install -r requirements-benchmark.txt`. Uses nomic-embed-text-v1.5 on this computer.
 Each collection is cut to 100 documents, and every method (BM25 too) searches the same 100.
 
   python3 scripts/embeddings.py dev | final
@@ -101,6 +101,18 @@ def semantic(text: str, embed: Embedder, size: int = 500) -> list[dict]:
     return out
 
 
+def by_meaning(docs: list[dict], ours, embed: Embedder) -> Dense:
+    """ChunkLab passages, each embedded with its page title and heading path."""
+    labels = [p["label"] + "\n" + doc["text"][p["start"]:p["end"]] for doc in docs for p in lab.split(doc["text"], doc["title"])]
+    return Dense(docs, ours.pieces, embed(labels), embed)
+
+
+def hybrid(docs: list[dict]) -> Hybrid:
+    """What `chunklab.py search --embed` uses: the "hybrid chunklab" row."""
+    ours = lab.ChunkLab(docs)
+    return Hybrid(ours, by_meaning(docs, ours, Embedder()))
+
+
 def indexes(docs: list[dict], embed: Embedder):
     """Yield (name, index). Vectors for one method are freed before the next."""
     text = [d["text"] for d in docs]
@@ -119,8 +131,7 @@ def indexes(docs: list[dict], embed: Embedder):
     for d, s, e in plain.pieces:
         by.setdefault(d, []).append((s, e))
     yield "dense late chunking", Dense(docs, plain.pieces, np.concatenate([embed.late(text[d], by[d]) for d in sorted(by)]), embed)
-    labels = [p["label"] + "\n" + doc["text"][p["start"]:p["end"]] for doc in docs for p in lab.split(doc["text"], doc["title"])]
-    dense = Dense(docs, ours.pieces, embed(labels), embed)
+    dense = by_meaning(docs, ours, embed)
     yield "dense chunklab", dense
     yield "hybrid chunklab", Hybrid(ours, dense)
 

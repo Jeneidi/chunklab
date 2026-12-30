@@ -118,4 +118,4 @@ class BenchmarkTest(unittest.TestCase):
         spread = (max(scores.values()) - min(scores.values())) * 100
         self.assertAlmostEqual(summary["recall_at_10_spread_percentage_points"], spread)
         for s in (best, second):
-            self.assertIn(str(round(800 * s["metrics"]["recall_at_budget"])), readme.splitlines()[3])
+            self.assertIn(str(round(800 * s["metrics"]["recall_at_budget"])), readme)

@@ -3,12 +3,15 @@
 
   python3 scripts/evaluate.py dev      collections used to build the method
   python3 scripts/evaluate.py final    collections scored once, after PLAN.md
+  python3 scripts/evaluate.py check    the fast scorer gives the same results as chunklab.py
   python3 scripts/evaluate.py report   tables and intervals from the saved lines
+  python3 scripts/evaluate.py depth    is the gain only near the top of a page? (added after the final test)
 """
 
 from __future__ import annotations
 
 import json
+import math
 import random
 import sys
 from functools import partial
@@ -26,6 +29,47 @@ PARTS = ("title", "headings", "section", "page", "opening")
 METHODS = {key: build for key, (_, build) in lab.METHODS.items()}
 METHODS |= {f"without {part}": partial(lab.ChunkLab, off=frozenset({part})) for part in PARTS}
 METHODS |= {f"passage {size}": partial(lab.ChunkLab, passage=size, section=3 * size) for size in (200, 500)}
+
+
+class FastBM25(lab.BM25):
+    """The same sums in numpy. `check` proves that every result is identical to the plain version."""
+
+    def __init__(self, texts):
+        super().__init__(texts)
+        self.postings = {t: (np.array([i for i, _ in p]), np.array([w for _, w in p])) for t, p in self.postings.items()}
+
+    def scores(self, query):
+        out = np.zeros(self.size)
+        for term in dict.fromkeys(lab.tokenize(query)):
+            if term in self.postings:
+                where, weight = self.postings[term]
+                out[where] += math.log1p((self.size - len(where) + 0.5) / (len(where) + 0.5)) * weight
+        return out
+
+
+def top(scores: np.ndarray, limit: int) -> list[int]:
+    order = np.argsort(-scores, kind="stable")[:limit]
+    return order[scores[order] > 0].tolist()
+
+
+def fast_rank(self, query: str, limit: int = 600) -> list[int]:
+    if isinstance(self, lab.Blocks):
+        return top(self.index.scores(query), limit)
+    if not hasattr(self, "arrays"):
+        self.arrays = (*np.array(self.groups).T, np.array([1 / (1 + p[1] / lab.OPENING_CHARS) for p in self.pieces]))
+    group, doc, fade = self.arrays
+    score = self.small.scores(query)
+    if "section" not in self.off:
+        score = score + lab.SECTION_WEIGHT * self.middle.scores(query)[group]
+    if self.page and "page" not in self.off:
+        score = score + lab.PAGE_WEIGHT * (1 if "opening" in self.off else fade) * self.page.scores(query)[doc]
+    return top(score, limit)
+
+
+def speed_up() -> None:
+    global np  # only this fast path needs numpy
+    import numpy as np
+    lab.BM25, lab.ChunkLab.rank, lab.Blocks.rank = FastBM25, fast_rank, fast_rank
 
 
 def run(corpus: dict, build) -> list:
@@ -81,6 +125,31 @@ def mean_gain(rows: dict, names: list[str], old: str, new: str, budget: int, dra
     return point, total[int(draws * 0.025)], total[int(draws * 0.975) - 1]
 
 
+def chooser(rows: dict, name: str, labelled: int, repeats: int = 200) -> float:
+    """Pick the best method from a few labelled questions, then score it on the rest. Gain over always using ChunkLab."""
+    methods = [m for m in METHODS if (name, m) in rows]
+    by: dict = {}
+    for i, unit in enumerate(rows[name, "chunklab"]["units"]):
+        by.setdefault(unit, []).append(i)
+
+    def found(method: str, where: list[int]) -> float:
+        return share([rows[name, method]["cost"][i] for i in where], lab.BUDGET)
+
+    total = 0.0
+    for repeat in range(repeats):
+        units, sample = random.Random(repeat).sample(sorted(by), len(by)), []
+        while len(sample) < labelled and len(units) > 5:
+            sample += by[units.pop()]
+        rest = [i for unit in units for i in by[unit]]
+        pick = max(methods, key=lambda m: (found(m, sample), m == "chunklab"))
+        total += found(pick, rest) - found("chunklab", rest)
+    return total / repeats
+
+
+def mean_share(rows: dict, names: list[str], method: str, budget: int = lab.BUDGET) -> float:
+    return sum(share(rows[n, method]["cost"], budget) for n in names) / len(names)
+
+
 def report(part: str) -> None:
     rows = saved(part)
     names = list(dict.fromkeys(n for n, _ in rows))
@@ -97,6 +166,48 @@ def report(part: str) -> None:
         for budget in BUDGETS:
             if all((n, m) in rows for n in names for m in (old, "chunklab")):
                 print("chunklab - %-16s at %5d: %+.1f points, 95%% interval %+.1f to %+.1f" % (old, budget, *mean_gain(rows, names, old, "chunklab", budget)))
+    for off in [m for m in METHODS if m.startswith("without")]:
+        print("chunklab - %-16s at  5000: %+.1f points, 95%% interval %+.1f to %+.1f" % (off, *mean_gain(rows, names, off, "chunklab", 5000)))
+    for labelled in (30, 100):
+        gains = [chooser(rows, n, labelled) for n in names if (n, "chunklab") in rows]
+        print(f"chooser with {labelled} labelled questions - chunklab:", *(f"{g:+.1f}" for g in gains), f"mean {sum(gains) / len(gains):+.1f}")
+    rows = saved(part + "-embeddings")
+    names = [n for n in names if (n, "hybrid chunklab") in rows]
+    print(f"\n{part}, 100 documents per collection, {sum(len(rows[n, 'hybrid chunklab']['cost']) for n in names)} questions: mean share found")
+    for method in dict.fromkeys(m for _, m in rows):
+        print(f"{method:24s}" + "".join(f"{mean_share(rows, names, method, b):7.1f}" for b in BUDGETS))
+    for old in ("hybrid recursive-title", "dense recursive-title", "dense recursive", "bm25 chunklab"):
+        for budget in BUDGETS:
+            print("hybrid chunklab - %-22s at %5d: %+.1f points, 95%% interval %+.1f to %+.1f" % (old, budget, *mean_gain(rows, names, old, "hybrid chunklab", budget)))
+
+
+class PageStart(lab.Blocks):
+    """The laziest rival: rank whole pages and read the best ones from the top."""
+
+    def __init__(self, docs, size):
+        self.docs, self.pieces = docs, [(d, 0, min(size, len(doc["text"]))) for d, doc in enumerate(docs)]
+        self.index = lab.BM25([doc["title"] + "\n" + doc["text"] for doc in docs])
+
+
+def depth() -> None:
+    speed_up()
+    rows, names, parts = saved("final"), [n for n in CORPORA if n.endswith("-final")], ({}, {})
+    sizes = (500, 1000, 2500, 5000)
+    for name in names:
+        corpus = load(name)
+        for size in sizes:
+            rows[name, f"page start {size}"] = {"cost": run(corpus, partial(PageStart, size=size))}
+        deep = [min(s for s, _ in q["spans"]) >= 2000 for q in corpus["questions"]]
+        for part, wanted in zip(parts, (False, True)):
+            for method in ("recursive", "recursive-title", "chunklab"):
+                row = rows[name, method]
+                part[name, method] = {k: [v for v, d in zip(row[k], deep) if d == wanted] for k in ("questions", "units", "cost")}
+    for size in sizes:
+        print(f"whole pages, first {size} characters of each: {mean_share(rows, names, f'page start {size}'):.1f}%")
+    for label, part in zip(("answer in the first 2,000 characters", "answer deeper in the document"), parts):
+        print(f"{label}: chunklab {mean_share(part, names, 'chunklab'):.1f}%")
+        for old in ("recursive", "recursive-title"):
+            print("  against %-16s %+.1f points, 95%% interval %+.1f to %+.1f" % (old, *mean_gain(part, names, old, "chunklab", 5000)))
 
 
 def main() -> None:
@@ -106,10 +217,20 @@ def main() -> None:
             if saved(name):
                 report(name)
         return
+    if part == "depth":
+        return depth()
+    if part == "check":
+        corpus = load("doc2dial-dev")
+        plain = {m: run(corpus, build) for m, build in METHODS.items()}
+        speed_up()
+        assert all(run(corpus, build) == plain[m] for m, build in METHODS.items())
+        return print("numpy and plain Python agree on every question")
     OUT.mkdir(parents=True, exist_ok=True)
+    if part not in ("dev", "final"):
+        raise SystemExit(__doc__)
     done = saved(part)
     tasks = [(n, m) for n in CORPORA if n.endswith("-" + part) for m in METHODS if (n, m) not in done]
-    with Pool(4) as pool, (OUT / f"{part}.jsonl").open("a") as out:
+    with Pool(4, speed_up) as pool, (OUT / f"{part}.jsonl").open("a") as out:
         for row in pool.imap_unordered(job, tasks):
             out.write(json.dumps(row) + "\n")
             out.flush()

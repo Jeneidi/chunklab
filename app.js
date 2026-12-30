@@ -811,11 +811,6 @@ async function init() {
       sortKey = params.get("sort");
       sortDirection = params.get("dir") === "asc" ? 1 : -1;
     }
-    const leaders = [...benchmark.strategies].sort((a, b) => b.metrics.recall_at_budget - a.metrics.recall_at_budget || b.metrics.ndcg_at_10 - a.metrics.ndcg_at_10);
-    $("#best-hits").textContent = budgetHits(leaders[0]);
-    $("#best-split").textContent = `answers found by ${leaders[0].name}`;
-    $("#next-hits").textContent = budgetHits(leaders[1]);
-    $("#next-split").textContent = `answers found by ${leaders[1].name}`;
     $("#meta-corpus").textContent = meta.source;
     $("#meta-sample").textContent = `${meta.article_count} articles / ${meta.question_count} questions`;
     $("#meta-model").textContent = `Search for matching words (${meta.retriever.toUpperCase()})`;
